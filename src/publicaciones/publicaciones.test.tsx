@@ -73,6 +73,36 @@ describe('ofertas', () => {
   });
 });
 
+describe('publicaciones propias', () => {
+  const AVISO = 'Es tu publicación';
+  const aviso = (texto: string) =>
+    within(screen.getByRole('article', { name: texto })).queryByText(AVISO);
+
+  it('en Ofertas se avisa solo en las propias', async () => {
+    const ajeno = { ...TRABAJO, id: 'ajeno', clientId: 'beto', titulo: 'Podar un árbol' };
+    conAna('/trabajar/ofertas', { buscarTrabajos: async () => pagina(TRABAJO, ajeno) });
+    await screen.findByText('Reparar enchufe');
+    expect(aviso('Reparar enchufe')).toBeVisible();
+    expect(aviso('Podar un árbol')).not.toBeInTheDocument();
+  });
+
+  it('en Buscar trabajadores se avisa solo en las propias', async () => {
+    const ajeno = { ...OFICIO, id: 'ajeno', workerId: 'beto', titulo: 'Jardines' };
+    conAna('/contratar/buscar', { buscarOficios: async () => pagina(OFICIO, ajeno) });
+    await screen.findByText('Jardines');
+    expect(aviso('Gasfitería a domicilio')).toBeVisible();
+    expect(aviso('Jardines')).not.toBeInTheDocument();
+  });
+
+  it('un invitado no ve el aviso', async () => {
+    abrirApp('/trabajar/ofertas', crearCuentasFicticias(), {
+      buscarTrabajos: async () => pagina(TRABAJO),
+    });
+    await screen.findByText('Reparar enchufe');
+    expect(screen.queryByText(AVISO)).not.toBeInTheDocument();
+  });
+});
+
 describe('publicar un trabajo', () => {
   async function completar() {
     await titulo('Publicar trabajo');

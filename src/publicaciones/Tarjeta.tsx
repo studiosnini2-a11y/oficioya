@@ -1,3 +1,4 @@
+import { UserCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { GaleriaFotos } from '../fotos/GaleriaFotos.tsx';
 import type { DatosPublicacion } from './tipos.ts';
@@ -8,6 +9,8 @@ interface Props {
   monto: string;
   carpetaFotos: string;
   etiquetas?: string[];
+  /** Avisa que es de quien está mirando, en las listas que ven todos. */
+  esPropia?: boolean;
   /** Quién publica, fecha u otros datos propios de cada tipo. */
   detalle: ReactNode;
   acciones?: ReactNode;
@@ -16,9 +19,19 @@ interface Props {
 const ETIQUETA = 'rounded-md px-2 py-0.5 text-sm font-medium';
 
 export function Tarjeta(props: Props) {
-  const { publicacion, monto, carpetaFotos, etiquetas = [], detalle, acciones } = props;
+  const { publicacion, monto, carpetaFotos, etiquetas = [], esPropia = false } = props;
+  const { detalle, acciones } = props;
   return (
-    <article className="flex flex-col gap-3 rounded-xl border border-borde bg-white p-4">
+    <article
+      aria-label={publicacion.titulo}
+      className={`flex flex-col gap-3 rounded-xl border bg-white p-4 ${esPropia ? 'border-marca' : 'border-borde'}`}
+    >
+      {esPropia && (
+        <p className="flex items-center gap-2 rounded-lg bg-marca px-3 py-2 font-semibold text-white">
+          <UserCheck aria-hidden className="size-5 shrink-0" />
+          Es tu publicación
+        </p>
+      )}
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           <span className={`${ETIQUETA} bg-exito-claro text-exito`}>{publicacion.categoria}</span>

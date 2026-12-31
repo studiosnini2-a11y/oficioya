@@ -154,7 +154,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 2 (trabajos y oficios), programada; falta que Nini la pruebe con dos cuentas
+- **Etapa actual:** 3 (postulación y chat), por empezar
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -163,14 +163,14 @@ Actualizar al final de cada chat.
     - Modo invitado: solo mira; las secciones personales piden iniciar sesión
     - Perfil con nombre, comuna y teléfono. Los datos siguen ahí al recargar
     - Reglas de `users` y `private`, con pruebas
-- **Programado en la etapa 2:**
-  - Trabajos: publicar, editar y cancelar, con monto obligatorio, fecha opcional y hasta 3 fotos
-  - Oficios: publicar, editar y borrar, con tarifa base y hasta 6 fotos
-  - Ofertas y Buscar trabajadores, con filtro por oficio y comuna, de a 20 resultados
-  - Foto de perfil opcional
-  - Servidor (`functions/`): cancelar trabajos, llevar el nombre y la foto nuevos a lo publicado y borrar fotos que ya no se usan
-  - Reglas de `jobs`, `services` y Storage, con pruebas. El resto sigue cerrado
-  - `npm.cmd run probar`: abre la app con todo simulado en el computador y el celular, sin costo
+  - Etapa 2 (trabajos y oficios), probada por Nini el 31-12-2026 con dos cuentas y los emuladores, en su computador con Windows y en su celular. No está publicada en `oficioya-dev`:
+    - Trabajos: publicar, editar y cancelar, con monto obligatorio, fecha opcional y hasta 3 fotos
+    - Oficios: publicar, editar y borrar, con tarifa base y hasta 6 fotos
+    - Ofertas y Buscar trabajadores, con filtro por oficio y comuna, de a 20 resultados
+    - Foto de perfil opcional
+    - Servidor (`functions/`): cancelar trabajos, llevar el nombre y la foto nuevos a lo publicado y borrar fotos que ya no se usan
+    - Reglas de `jobs`, `services` y Storage, con pruebas. El resto sigue cerrado
+    - `npm.cmd run probar`: abre la app con todo simulado en el computador y el celular, sin costo
 - **Decisiones tomadas:**
   - Partir de cero, con los datos en Santiago (`southamerica-west1`)
   - Dejar los cobros para el final (Nini, 31-12-2026): Storage y Cloud Functions se desarrollan y prueban con emuladores, sin activar Blaze. Sin Blaze, las fotos y el servidor no pueden funcionar en internet: habrá que decidirlo antes del piloto
@@ -183,9 +183,11 @@ Actualizar al final de cada chat.
   - Montos entre $5.000 y $10.000.000, en pesos enteros. La tarifa de un oficio se muestra como "Desde"
   - La fecha del trabajo es opcional ("a convenir"). Si ya pasó, el trabajo deja de mostrarse en Ofertas y su dueño ve un aviso para editarlo
   - Los trabajos no se borran, se cancelan. Los oficios sí se borran, con sus fotos
+  - Las publicaciones propias aparecen en Ofertas y Buscar trabajadores con el aviso "Es tu publicación" (pedido de Nini). En la etapa 3, nadie debe poder postular a su propio trabajo
+  - La tarjeta ya muestra todo el trabajo: no se agrega otra pantalla de detalle por ahora
   - Un invitado ve el nombre de quien publica, pero no su foto de perfil
   - Cada foto se achica en el celular y se convierte a JPEG, lo que también quita la ubicación guardada en el archivo
-- **Próximo paso:** que Nini pruebe la etapa 2. Luego, etapa 3 (postulación y chat)
+- **Próximo paso:** etapa 3 (postulación y chat), también con emuladores
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
   - Botones para postular (etapa 3) y contratar directo (etapa 4)

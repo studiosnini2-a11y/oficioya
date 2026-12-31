@@ -8,17 +8,20 @@ import type { Oficio } from './tipos.ts';
 interface Props {
   oficio: Oficio;
   etiquetas?: string[];
+  esPropia?: boolean;
   mostrarAutor?: boolean;
   acciones?: ReactNode;
 }
 
-export function TarjetaOficio({ oficio, etiquetas, mostrarAutor = false, acciones }: Props) {
+export function TarjetaOficio(props: Props) {
+  const { oficio, etiquetas, esPropia, mostrarAutor = false, acciones } = props;
   return (
     <Tarjeta
       publicacion={oficio}
       monto={`Desde ${formatoPesos(oficio.monto)}`}
       carpetaFotos={carpetaOficio(oficio)}
       etiquetas={etiquetas}
+      esPropia={esPropia}
       acciones={acciones}
       detalle={
         mostrarAutor ? (

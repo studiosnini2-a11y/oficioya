@@ -7,17 +7,20 @@ import type { Trabajo } from './tipos.ts';
 interface Props {
   trabajo: Trabajo;
   etiquetas?: string[];
+  esPropia?: boolean;
   mostrarAutor?: boolean;
   acciones?: ReactNode;
 }
 
-export function TarjetaTrabajo({ trabajo, etiquetas, mostrarAutor = false, acciones }: Props) {
+export function TarjetaTrabajo(props: Props) {
+  const { trabajo, etiquetas, esPropia, mostrarAutor = false, acciones } = props;
   return (
     <Tarjeta
       publicacion={trabajo}
       monto={formatoPesos(trabajo.monto)}
       carpetaFotos={carpetaTrabajo(trabajo)}
       etiquetas={etiquetas}
+      esPropia={esPropia}
       acciones={acciones}
       detalle={
         <>

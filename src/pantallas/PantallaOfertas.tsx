@@ -31,7 +31,7 @@ export function PantallaOfertas() {
           <TarjetaTrabajo
             trabajo={trabajo}
             mostrarAutor
-            etiquetas={trabajo.clientId === uid ? ['Tu publicación'] : []}
+            esPropia={trabajo.clientId === uid}
           />
         )}
       </ListaPublicaciones>

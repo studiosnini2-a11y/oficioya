@@ -28,7 +28,7 @@ export function PantallaBuscar() {
           <TarjetaOficio
             oficio={oficio}
             mostrarAutor
-            etiquetas={oficio.workerId === uid ? ['Tu publicación'] : []}
+            esPropia={oficio.workerId === uid}
           />
         )}
       </ListaPublicaciones>
