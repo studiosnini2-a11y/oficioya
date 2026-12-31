@@ -7,6 +7,7 @@ interface Props {
   titulo: string;
   detalle: string;
   textoConfirmar: string;
+  variante?: 'principal' | 'peligro';
   /** Se cierra sola si termina bien; si falla, muestra el error. */
   accion: () => Promise<void>;
   alTerminar: () => void;
@@ -14,7 +15,8 @@ interface Props {
 }
 
 export function Confirmacion(props: Props) {
-  const { titulo, detalle, textoConfirmar, accion, alTerminar, alCerrar } = props;
+  const { titulo, detalle, textoConfirmar, variante = 'peligro' } = props;
+  const { accion, alTerminar, alCerrar } = props;
   const { enviando, error, enviar } = useEnvio();
   return (
     <Dialogo titulo={titulo} alCerrar={() => !enviando && alCerrar()}>
@@ -23,7 +25,7 @@ export function Confirmacion(props: Props) {
       {error && <Aviso tipo="error">{error}</Aviso>}
       <div className="flex flex-col gap-2">
         <Boton
-          variante="peligro"
+          variante={variante}
           disabled={enviando}
           onClick={async () => {
             if (await enviar(accion)) alTerminar();

@@ -2,8 +2,7 @@ import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { guardarAviso, refChat, refPostulacion } from './chats.ts';
 import { leerPeticion } from './peticion.ts';
-
-const enPesos = (monto: number) => `$${monto.toLocaleString('es-CL')}`;
+import { enPesos } from './textos.ts';
 
 /** Postula a un trabajo y abre el chat con quien lo publicó. Devuelve el ID del chat. */
 export const postular = onCall(async (peticion) => {
@@ -27,7 +26,7 @@ export const postular = onCall(async (peticion) => {
       throw new HttpsError('failed-precondition', 'No puedes postular a tu propio trabajo.');
     }
     // Repetir la petición no es un error: el chat ya existe y se abre.
-    if (anterior?.postulacion === 'APPLIED') return;
+    if (anterior && anterior.postulacion !== 'WITHDRAWN') return;
     const vencido = trabajo.fecha instanceof Timestamp && trabajo.fecha.toMillis() <= Date.now();
     if (trabajo.status !== 'OPEN' || vencido) {
       throw new HttpsError('failed-precondition', 'Este trabajo ya no recibe postulaciones.');
@@ -71,6 +70,7 @@ export const postular = onCall(async (peticion) => {
         titulo: trabajo.titulo,
         trabajoEstado: trabajo.status,
         postulacion: 'APPLIED',
+        oferta: null,
         ...aviso,
         noLeidos: { [uid]: 0, ...aviso.noLeidos },
         ...(!anterior && { creadoEn: ahora }),

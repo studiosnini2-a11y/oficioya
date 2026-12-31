@@ -26,7 +26,7 @@ export const retirarPostulacion = onCall(async (peticion) => {
       texto: 'Postulación retirada.',
       sinLeer: actual.noLeidos[actual.clientId] ?? 0,
     });
-    transaccion.set(chat, { postulacion: 'WITHDRAWN', ...aviso }, { merge: true });
+    transaccion.set(chat, { postulacion: 'WITHDRAWN', oferta: null, ...aviso }, { merge: true });
     transaccion.update(refPostulacion(trabajoId, uid), {
       status: 'WITHDRAWN',
       actualizadoEn: FieldValue.serverTimestamp(),

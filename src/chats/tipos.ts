@@ -1,3 +1,5 @@
+import type { Oferta } from '../ofertas/tipos.ts';
+
 export interface Chat {
   id: string;
   jobId: string;
@@ -10,7 +12,12 @@ export interface Chat {
   /** Título del trabajo. */
   titulo: string;
   trabajoEstado: string;
-  postulacion: 'APPLIED' | 'WITHDRAWN';
+  /** INVITED: la contactaron directo. NOT_SELECTED: el trabajo lo tomó otra persona. */
+  postulacion: 'APPLIED' | 'INVITED' | 'ACCEPTED' | 'WITHDRAWN' | 'NOT_SELECTED';
+  /** La última oferta. null si aún no hay. */
+  oferta: Oferta | null;
+  /** Quiénes ya marcaron el trabajo como realizado, por su uid. */
+  realizadoPor: string[];
   ultimo: { autorId: string; texto: string; conFoto: boolean };
   ultimoEn: Date;
   /** Mensajes sin leer de cada participante, por su uid. */

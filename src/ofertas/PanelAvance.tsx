@@ -1,0 +1,75 @@
+import type { ReactNode } from 'react';
+import { otraPersona, rolEn } from '../chats/partes.ts';
+import type { Chat } from '../chats/tipos.ts';
+import { formatoFecha, formatoPesos } from '../publicaciones/formato.ts';
+import { avanceDe } from './avance.ts';
+import { BotonOferta } from './BotonOferta.tsx';
+import { BotonRealizado } from './BotonRealizado.tsx';
+import { ResponderOferta } from './ResponderOferta.tsx';
+import type { Oferta } from './tipos.ts';
+
+/** En qué va el trabajo y qué puede hacer esta persona, según su rol. */
+export function PanelAvance({ chat, uid }: { chat: Chat; uid: string }) {
+  const { oferta } = chat;
+  const soyEmpleador = rolEn(chat, uid) === 'empleador';
+  const { nombre } = otraPersona(chat, uid);
+  const avance = avanceDe(chat);
+
+  if (avance === 'sinOferta' || !oferta) {
+    return soyEmpleador ? <BotonOferta chat={chat} texto="Enviar oferta" /> : null;
+  }
+  if (avance === 'ofertaRechazada') {
+    return (
+      <Marco titulo={soyEmpleador ? `${nombre} rechazó tu oferta` : 'Rechazaste la oferta'} oferta={oferta}>
+        {soyEmpleador && <BotonOferta chat={chat} texto="Enviar otra oferta" />}
+      </Marco>
+    );
+  }
+  if (avance === 'ofertaEnviada') {
+    return soyEmpleador ? (
+      <Marco titulo={`Oferta enviada. Falta que ${nombre} responda`} oferta={oferta}>
+        <BotonOferta chat={chat} texto="Cambiar oferta" variante="secundario" />
+      </Marco>
+    ) : (
+      <Marco titulo={`${nombre} te envió una oferta`} oferta={oferta}>
+        <ResponderOferta chat={chat} oferta={oferta} />
+      </Marco>
+    );
+  }
+  if (avance === 'realizado') return <Marco titulo="Trabajo realizado" oferta={oferta} />;
+
+  const yaMarque = chat.realizadoPor.includes(uid);
+  const otraMarco = chat.realizadoPor.length > 0 && !yaMarque;
+  return (
+    <Marco titulo={otraMarco ? `${nombre} marcó el trabajo como realizado` : 'Trabajo en curso'} oferta={oferta}>
+      {yaMarque ? (
+        <p className="text-sm text-suave">
+          Lo marcaste como realizado. Falta que {nombre} lo confirme.
+        </p>
+      ) : (
+        <BotonRealizado chat={chat} />
+      )}
+    </Marco>
+  );
+}
+
+interface PropsMarco {
+  titulo: string;
+  oferta: Oferta;
+  children?: ReactNode;
+}
+
+function Marco({ titulo, oferta, children }: PropsMarco) {
+  return (
+    <div role="group" aria-label="Avance del trabajo" className="flex flex-col gap-2 rounded-lg bg-exito-claro p-3">
+      <div aria-live="polite">
+        <p className="font-semibold text-exito wrap-anywhere">{titulo}</p>
+        <p>
+          <span className="font-bold">{formatoPesos(oferta.monto)}</span> ·{' '}
+          {formatoFecha(oferta.fecha)}
+        </p>
+      </div>
+      {children}
+    </div>
+  );
+}

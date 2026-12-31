@@ -1,3 +1,4 @@
+import { EnlaceBoton } from '../componentes/EnlaceBoton.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
 import { Filtros } from '../publicaciones/Filtros.tsx';
 import { ListaPublicaciones } from '../publicaciones/ListaPublicaciones.tsx';
@@ -29,6 +30,16 @@ export function PantallaBuscar() {
             oficio={oficio}
             mostrarAutor
             esPropia={oficio.workerId === uid}
+            acciones={
+              oficio.workerId !== uid && (
+                <EnlaceBoton
+                  to={`/contratar/directo/${oficio.id}`}
+                  aria-label={`Contratar a ${oficio.nombre}: ${oficio.titulo}`}
+                >
+                  Contratar
+                </EnlaceBoton>
+              )
+            }
           />
         )}
       </ListaPublicaciones>

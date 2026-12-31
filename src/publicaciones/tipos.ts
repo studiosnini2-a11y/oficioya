@@ -12,6 +12,11 @@ export interface DatosTrabajo extends DatosPublicacion {
   fecha: Date | null;
 }
 
+/** Al contratar directo, la fecha se acuerda desde el principio. */
+export interface DatosContratacion extends DatosPublicacion {
+  fecha: Date;
+}
+
 export type DatosOficio = DatosPublicacion;
 
 export interface Trabajo extends DatosTrabajo {
@@ -20,7 +25,11 @@ export interface Trabajo extends DatosTrabajo {
   nombre: string;
   /** IDs de las fotos en Storage. */
   fotos: string[];
-  status: 'OPEN' | 'CANCELLED';
+  status: 'OPEN' | 'DIRECT_OFFER' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  /** null mientras nadie lo tome. */
+  workerId: string | null;
+  /** Lo que se aceptó en la oferta, que puede ser distinto de lo publicado. */
+  acuerdo: { monto: number; fecha: Date } | null;
 }
 
 export interface Oficio extends DatosOficio {
@@ -56,6 +65,14 @@ export interface ServicioPublicaciones {
   guardarTrabajo(uid: string, id: string, datos: DatosTrabajo, fotos: FotoPorGuardar[]): Promise<void>;
   /** Lo hace el servidor: el navegador no cambia estados. */
   cancelarTrabajo(id: string): Promise<void>;
+  /** Lo hace el servidor. Devuelve el ID del chat, ya con la oferta enviada. */
+  contratarDirecto(
+    uid: string,
+    trabajoId: string,
+    oficioId: string,
+    datos: DatosContratacion,
+    fotos: FotoPorGuardar[],
+  ): Promise<string>;
 
   buscarOficios(filtro: Filtro): Promise<Pagina<Oficio>>;
   misOficios(uid: string): Promise<Pagina<Oficio>>;

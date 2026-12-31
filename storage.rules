@@ -61,7 +61,7 @@ service firebase.storage {
       allow create: if esDuenio(uid)
         && fotoNueva(foto)
         && uid in chat().participantes
-        && chat().postulacion == 'APPLIED'
+        && chat().postulacion in ['APPLIED', 'INVITED', 'ACCEPTED']
         && chat().trabajoEstado != 'CANCELLED';
     }
 

@@ -1,10 +1,14 @@
-import { getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
-import { guardarAviso } from './chats.ts';
+import { guardarAviso, refPostulacion } from './chats.ts';
 import { borrarFotosQuitadas } from './fotos.ts';
 import { actualizarCopias } from './lotes.ts';
+import { estaDisponible } from './ofertas.ts';
 
-/** Lleva el título y el estado del trabajo a sus chats. Si se canceló, deja un aviso. */
+/**
+ * Lleva el título y el estado del trabajo a sus chats. Avisa si se canceló y,
+ * si alguien lo tomó, cierra los chats de las demás postulaciones.
+ */
 async function actualizarChats(trabajoId: string) {
   const db = getFirestore();
   await actualizarCopias(
@@ -16,17 +20,32 @@ async function actualizarChats(trabajoId: string) {
       const recienCancelado =
         trabajo.status === 'CANCELLED' &&
         chat.trabajoEstado !== 'CANCELLED' &&
+        estaDisponible(chat.postulacion);
+      // No se dice a quién eligieron.
+      const noElegido =
+        trabajo.workerId !== undefined &&
+        trabajo.workerId !== chat.workerId &&
         chat.postulacion === 'APPLIED';
+      const texto = recienCancelado
+        ? 'Trabajo cancelado.'
+        : noElegido && 'El trabajo se asignó a otra persona.';
+      if (noElegido) {
+        transaccion.update(refPostulacion(trabajoId, chat.workerId), {
+          status: 'NOT_SELECTED',
+          actualizadoEn: FieldValue.serverTimestamp(),
+        });
+      }
       transaccion.set(
         copia.ref,
         {
           titulo: trabajo.titulo,
           trabajoEstado: trabajo.status,
-          ...(recienCancelado &&
+          ...(noElegido && { postulacion: 'NOT_SELECTED' }),
+          ...(texto &&
             guardarAviso(transaccion, copia.ref, {
               autorId: chat.clientId,
               paraId: chat.workerId,
-              texto: 'Trabajo cancelado.',
+              texto,
               sinLeer: chat.noLeidos[chat.workerId] ?? 0,
             })),
         },

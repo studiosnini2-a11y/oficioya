@@ -20,6 +20,7 @@ import { crearEntorno } from './entorno.ts';
 const ABIERTO = 'trabajoAbierto000001';
 const EN_CURSO = 'trabajoEnCurso000001';
 const CANCELADO = 'trabajoCancelado0001';
+const DIRECTO = 'trabajoDirecto000001';
 const OFICIO = 'oficioDeBeto00000001';
 const NUEVO = 'publicacionNueva0001';
 const FOTO = 'fotoFicticia00000001';
@@ -53,6 +54,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'jobs', ABIERTO), { ...trabajo, status: 'OPEN' });
     await setDoc(doc(db, 'jobs', EN_CURSO), { ...trabajo, status: 'IN_PROGRESS', workerId: 'beto' });
     await setDoc(doc(db, 'jobs', CANCELADO), { ...trabajo, status: 'CANCELLED' });
+    await setDoc(doc(db, 'jobs', DIRECTO), { ...trabajo, status: 'DIRECT_OFFER', workerId: 'beto' });
     await setDoc(doc(db, 'services', OFICIO), {
       ...comunes,
       ...fechas,
@@ -122,9 +124,18 @@ describe('jobs: lectura', () => {
     await assertFails(getDoc(doc(como('beto'), 'jobs', CANCELADO)));
   });
 
+  it('una contratación directa la ven solo sus dos partes', async () => {
+    await assertSucceeds(getDoc(doc(como('ana'), 'jobs', DIRECTO)));
+    await assertSucceeds(getDoc(doc(como('beto'), 'jobs', DIRECTO)));
+    await assertFails(getDoc(doc(como('carla'), 'jobs', DIRECTO)));
+    await assertFails(getDoc(doc(visita(), 'jobs', DIRECTO)));
+    await assertFails(lista(como('carla'), 'status', 'DIRECT_OFFER'));
+    await assertFails(lista(como('carla'), 'workerId', 'beto'));
+  });
+
   it('cada persona lista solo los suyos', async () => {
     const { size } = await assertSucceeds(lista(como('ana'), 'clientId', 'ana'));
-    expect(size).toBe(3);
+    expect(size).toBe(4);
     await assertFails(lista(como('beto'), 'clientId', 'ana'));
     await assertFails(lista(como('beto'), 'status', 'CANCELLED'));
   });
@@ -159,6 +170,7 @@ describe('jobs: publicar', () => {
     ['nombre de otra persona', { nombre: 'Beto' }],
     ['otro estado', { status: 'COMPLETED' }],
     ['trabajador asignado', { workerId: 'beto' }],
+    ['una contratación directa', { status: 'DIRECT_OFFER', workerId: 'beto' }],
     ['fecha pasada', { fecha: Timestamp.fromMillis(Date.now() - 60_000) }],
     ['fecha como texto', { fecha: 'mañana' }],
     ['cuatro fotos', { fotos: [FOTO, FOTO, FOTO, FOTO] }],
@@ -181,12 +193,14 @@ describe('jobs: editar', () => {
     await assertFails(editar('beto', ABIERTO, { monto: 45000 }));
     await assertFails(editar('ana', EN_CURSO, { monto: 45000 }));
     await assertFails(editar('ana', CANCELADO, { monto: 45000 }));
+    await assertFails(editar('ana', DIRECTO, { monto: 45000 }));
   });
 
   it.each([
     ...DATOS_INVALIDOS,
     ['estado: eso lo cambia el servidor', { status: 'CANCELLED' }],
     ['trabajador asignado', { workerId: 'beto' }],
+    ['un acuerdo que nadie aceptó', { acuerdo: { monto: 5000 } }],
     ['otra dueña', { clientId: 'beto' }],
     ['otro nombre', { nombre: 'Otra' }],
   ])('se rechaza con %s', async (_caso, cambio) => {

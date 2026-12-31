@@ -5,8 +5,18 @@ import type { Chat } from '../chats/tipos.ts';
 import { EnlaceBoton } from '../componentes/EnlaceBoton.tsx';
 import { PideCuenta } from '../componentes/PideCuenta.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
+import { avanceDe, type Avance } from '../ofertas/avance.ts';
+import { formatoFecha, formatoPesos } from '../publicaciones/formato.ts';
 
-/** Los trabajos a los que postuló la persona. */
+const ETIQUETA: Record<Avance, string> = {
+  sinOferta: 'Postulado',
+  ofertaEnviada: 'Oferta por responder',
+  ofertaRechazada: 'Oferta rechazada',
+  enCurso: 'En curso',
+  realizado: 'Realizado',
+};
+
+/** Los trabajos a los que postuló la persona o para los que la contactaron. */
 export function PantallaPostulaciones() {
   const { estado } = useSesion();
   return (
@@ -50,11 +60,17 @@ function Postulacion({ chat }: { chat: Chat }) {
           cierre ? 'bg-panel text-suave' : 'bg-exito-claro text-exito'
         }`}
       >
-        {cierre ?? 'Postulado'}
+        {cierre ?? ETIQUETA[avanceDe(chat)]}
       </span>
       <div>
         <h2 className="text-lg font-semibold wrap-anywhere">{chat.titulo}</h2>
-        <p className="text-suave wrap-anywhere">Publicado por {chat.clientNombre}</p>
+        <p className="text-suave wrap-anywhere">Empleador: {chat.clientNombre}</p>
+        {!cierre && chat.oferta && (
+          <p>
+            <span className="font-semibold">{formatoPesos(chat.oferta.monto)}</span> ·{' '}
+            {formatoFecha(chat.oferta.fecha)}
+          </p>
+        )}
       </div>
       <div className="flex gap-2">
         <EnlaceBoton
@@ -64,7 +80,7 @@ function Postulacion({ chat }: { chat: Chat }) {
         >
           Abrir chat
         </EnlaceBoton>
-        {!cierre && <BotonRetirar chat={chat} />}
+        {chat.postulacion === 'APPLIED' && !cierre && <BotonRetirar chat={chat} />}
       </div>
     </article>
   );

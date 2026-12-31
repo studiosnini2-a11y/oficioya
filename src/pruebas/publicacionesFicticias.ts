@@ -16,6 +16,8 @@ export const TRABAJO: Trabajo = {
   categoria: 'Electricidad',
   fecha: null,
   status: 'OPEN',
+  workerId: null,
+  acuerdo: null,
 };
 
 export const OFICIO: Oficio = {
@@ -41,6 +43,7 @@ export function crearPublicacionesFicticias(
     leerTrabajo: async () => null,
     guardarTrabajo: async () => {},
     cancelarTrabajo: async () => {},
+    contratarDirecto: async () => 'chat-nuevo',
     buscarOficios: async () => pagina(),
     misOficios: async () => pagina(),
     leerOficio: async () => null,

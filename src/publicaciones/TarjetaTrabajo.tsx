@@ -14,10 +14,11 @@ interface Props {
 
 export function TarjetaTrabajo(props: Props) {
   const { trabajo, etiquetas, esPropia, mostrarAutor = false, acciones } = props;
+  const { monto, fecha } = trabajo.acuerdo ?? trabajo;
   return (
     <Tarjeta
       publicacion={trabajo}
-      monto={formatoPesos(trabajo.monto)}
+      monto={formatoPesos(monto)}
       carpetaFotos={carpetaTrabajo(trabajo)}
       etiquetas={etiquetas}
       esPropia={esPropia}
@@ -28,7 +29,9 @@ export function TarjetaTrabajo(props: Props) {
             {trabajo.comuna}
             {mostrarAutor && ` · Publicado por ${trabajo.nombre}`}
           </p>
-          <p>Fecha: {trabajo.fecha ? formatoFecha(trabajo.fecha) : 'a convenir'}</p>
+          <p>
+            {trabajo.acuerdo ? 'Fecha acordada' : 'Fecha'}: {fecha ? formatoFecha(fecha) : 'a convenir'}
+          </p>
         </>
       }
     />

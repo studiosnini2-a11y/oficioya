@@ -166,6 +166,9 @@ describe('enviar mensajes', () => {
     ['con otro texto en el resumen', { resumen: { 'ultimo.texto': 'Te pagué' } }],
     ['sumando dos no leídos', { resumen: { 'noLeidos.beto': increment(2) } }],
     ['cambiando los no leídos propios', { resumen: { 'noLeidos.ana': 0 } }],
+    ['cambiando la oferta', { resumen: { oferta: { monto: 1, estado: 'ACCEPTED' } } }],
+    ['cambiando el estado del trabajo', { resumen: { trabajoEstado: 'COMPLETED' } }],
+    ['marcando el trabajo como realizado', { resumen: { realizadoPor: ['ana', 'beto'] } }],
     ['cambiando la postulación', { resumen: { postulacion: 'WITHDRAWN' } }],
     ['cambiando las partes', { resumen: { participantes: ['ana', 'beto', 'carla'] } }],
   ])('se rechaza %s', async (_caso, cambios) => {
@@ -186,13 +189,39 @@ describe('enviar mensajes', () => {
 
   it.each([
     ['retirada la postulación', { postulacion: 'WITHDRAWN' }],
+    ['elegida otra persona', { postulacion: 'NOT_SELECTED', trabajoEstado: 'IN_PROGRESS' }],
     ['cancelado el trabajo', { trabajoEstado: 'CANCELLED' }],
+    ['cancelada la contratación', { postulacion: 'INVITED', trabajoEstado: 'CANCELLED' }],
   ])('%s, se lee pero no se escribe', async (_caso, cambio) => {
     await preparar(CHAT, chatCon(cambio));
     await assertFails(enviar('ana'));
     await assertFails(enviar('beto'));
     await assertSucceeds(getDoc(doc(como('beto'), CHAT)));
     await assertSucceeds(updateDoc(doc(como('beto'), CHAT), { 'noLeidos.beto': 0 }));
+  });
+});
+
+describe('oferta y avance', () => {
+  it.each([
+    ['en una contratación directa', { postulacion: 'INVITED', trabajoEstado: 'DIRECT_OFFER' }],
+    ['con el trabajo en curso', { postulacion: 'ACCEPTED', trabajoEstado: 'IN_PROGRESS' }],
+    ['con el trabajo realizado', { postulacion: 'ACCEPTED', trabajoEstado: 'COMPLETED' }],
+  ])('%s, ambos siguen chateando', async (_caso, cambio) => {
+    await preparar(CHAT, chatCon(cambio));
+    await assertSucceeds(enviar('ana'));
+    await assertSucceeds(enviar('beto', { id: 'mensajeNuevo00000002' }));
+  });
+
+  it.each([
+    ['oferta.estado', 'ACCEPTED'],
+    ['oferta.monto', 5000],
+    ['trabajoEstado', 'IN_PROGRESS'],
+    ['postulacion', 'ACCEPTED'],
+    ['realizadoPor', ['ana', 'beto']],
+  ])('nadie cambia "%s" desde el navegador', async (campo, valor) => {
+    await preparar(CHAT, chatCon({ oferta: { id: ID, monto: 30000, estado: 'SENT' } }));
+    await assertFails(updateDoc(doc(como('ana'), CHAT), { [campo]: valor }));
+    await assertFails(updateDoc(doc(como('beto'), CHAT), { [campo]: valor }));
   });
 });
 

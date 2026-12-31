@@ -13,6 +13,8 @@ export const CHAT: Chat = {
   titulo: 'Reparar enchufe',
   trabajoEstado: 'OPEN',
   postulacion: 'APPLIED',
+  oferta: null,
+  realizadoPor: [],
   ultimo: { autorId: 'beto', texto: '¿Puedo ir mañana?', conFoto: false },
   ultimoEn: new Date('2026-12-30T15:00:00Z'),
   noLeidos: { ana: 0, beto: 0 },

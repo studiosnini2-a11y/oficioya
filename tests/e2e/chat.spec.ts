@@ -4,7 +4,7 @@ import { crearCuenta, fotoFicticia, titulo } from './ayudas.ts';
 
 const escribir = async (page: Page, texto: string) => {
   await page.getByLabel('Mensaje', { exact: true }).fill(texto);
-  await page.getByRole('button', { name: 'Enviar' }).click();
+  await page.getByRole('button', { name: 'Enviar', exact: true }).click();
   await expect(page.getByLabel('Mensaje', { exact: true })).toHaveValue('');
 };
 const conversacion = (page: Page) => page.getByRole('region', { name: 'Mensajes' });
