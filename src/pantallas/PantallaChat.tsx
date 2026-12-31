@@ -1,4 +1,5 @@
 import { useParams } from 'react-router';
+import { Calificar } from '../calificaciones/Calificar.tsx';
 import { EnlacePersona } from '../calificaciones/EnlacePersona.tsx';
 import { BotonRetirar } from '../chats/BotonRetirar.tsx';
 import { Mensajes } from '../chats/Mensajes.tsx';
@@ -16,6 +17,7 @@ import { useSesion } from '../cuentas/contexto.ts';
 import { codigoDeError, mensajeDeError } from '../cuentas/errores.ts';
 import { Avatar } from '../fotos/Avatar.tsx';
 import { PanelAvance } from '../ofertas/PanelAvance.tsx';
+import { estaEnRevision } from '../publicaciones/estados.ts';
 import { BotonProblema } from '../reclamos/BotonProblema.tsx';
 import { useServicios } from '../servicios/contexto.ts';
 
@@ -88,11 +90,18 @@ function Conversacion({ chat, uid }: { chat: Chat; uid: string }) {
           </div>
           {!cierre && (
             <div className="flex gap-2">
-              <VerPublicacion trabajoId={chat.jobId} titulo={chat.titulo} />
+              {/* Mientras se revisa, solo la ve quien la publicó. */}
+              {!(soyTrabajador && estaEnRevision(chat.trabajoEstado)) && (
+                <VerPublicacion trabajoId={chat.jobId} titulo={chat.titulo} />
+              )}
               {soyTrabajador && chat.postulacion === 'APPLIED' && <BotonRetirar chat={chat} />}
             </div>
           )}
           {!cierre && <PanelAvance chat={chat} uid={uid} />}
+          {/* Un trabajo cancelado se califica solo si lo decidió la administración. */}
+          {chat.trabajoEstado === 'CANCELLED' && chat.puedenCalificar && (
+            <Calificar chat={chat} uid={uid} />
+          )}
           {puedeReclamar && (
             <BotonProblema
               chat={chat}

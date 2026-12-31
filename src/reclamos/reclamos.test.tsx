@@ -185,6 +185,19 @@ describe('problemas con un trabajo aceptado', () => {
   });
 });
 
+describe('calificar después de un reclamo', () => {
+  it.each([
+    ['cancelado y me toca', 'CANCELLED', ['ana'], true],
+    ['cancelado y no me toca', 'CANCELLED', ['beto'], false],
+    ['realizado y no me toca', 'COMPLETED', [], false],
+  ])('%s', async (_caso, trabajoEstado, puedenCalificar, puede) => {
+    abrir('/chats/x', {}, { ...EN_CURSO, trabajoEstado, puedenCalificar, conReclamo: true });
+    await titulo('Beto Ficticio');
+    expect(boton('Calificar a Beto Ficticio') !== null).toBe(puede);
+    expect(screen.queryByText(/decidió que no calificas/) !== null).toBe(!puede);
+  });
+});
+
 describe('panel de administración', () => {
   const esAdministracion = async () => true;
 
@@ -197,7 +210,7 @@ describe('panel de administración', () => {
 
   it('con permiso, aparece en Mi cuenta y lista los reclamos', async () => {
     abrir('/perfil', { reclamos: { esAdministracion, listar: async () => pagina(RECLAMO) } });
-    await userEvent.click(await screen.findByRole('link', { name: /Administración/ }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Administración: reclamos' }));
     expect(await screen.findByRole('article', { name: 'Reparar enchufe' })).toHaveTextContent(
       'No llegó',
     );
@@ -218,12 +231,15 @@ describe('panel de administración', () => {
     await clic('Resolver reclamo');
     expect(screen.getByText('Elige cómo queda el trabajo.')).toBeVisible();
     expect(resolver).not.toHaveBeenCalled();
+    expect(screen.getByText('Elige quién puede calificar.')).toBeVisible();
     await userEvent.click(screen.getByRole('radio', { name: /Cancelado/ }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Solo Carla Ficticia (empleador)' }));
     await userEvent.type(screen.getByLabelText('Explicación'), 'El chat lo confirma.');
     await clic('Resolver reclamo');
     expect(await screen.findByText('Quedó cancelado')).toBeVisible();
     expect(resolver).toHaveBeenCalledExactlyOnceWith(RECLAMO.id, {
       resultado: 'CANCELLED',
+      califican: 'empleador',
       explicacion: 'El chat lo confirma.',
     });
   });

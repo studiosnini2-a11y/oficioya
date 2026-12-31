@@ -54,6 +54,7 @@ const documentoChat = z.object({
   realizadoPor: z.array(z.string()).default([]),
   // Estos los agrega el servidor recién cuando ocurren.
   calificadoPor: z.array(z.string()).default([]),
+  puedenCalificar: z.array(z.string()).nullable().default(null),
   canceladoPor: z.string().nullable().default(null),
   conReclamo: z.boolean().default(false),
   ultimo: z.object({ autorId: z.string(), texto: z.string(), conFoto: z.boolean() }),

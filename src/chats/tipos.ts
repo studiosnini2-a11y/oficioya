@@ -20,6 +20,8 @@ export interface Chat {
   realizadoPor: string[];
   /** Quiénes ya calificaron a la otra persona, por su uid. */
   calificadoPor: string[];
+  /** Quiénes pueden calificar, por su uid, si lo decidió la administración. null si no hubo decisión. */
+  puedenCalificar: string[] | null;
   /** Quién canceló el trabajo después de aceptado. */
   canceladoPor: string | null;
   /** Tuvo o tiene un reclamo: hay uno solo por trabajo. */

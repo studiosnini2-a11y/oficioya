@@ -18,6 +18,8 @@ const explicacion = z
 
 export const esquemaCancelacion = z.object({ motivo: explicacion });
 
+export const esquemaRevision = z.object({ motivo: explicacion });
+
 export const esquemaReclamo = z.object({
   motivo: z.enum(MOTIVOS, { error: 'Elige un motivo.' }),
   detalle: explicacion,
@@ -25,5 +27,8 @@ export const esquemaReclamo = z.object({
 
 export const esquemaResolucion = z.object({
   resultado: z.enum(['COMPLETED', 'CANCELLED'], { error: 'Elige cómo queda el trabajo.' }),
+  califican: z.enum(['ambos', 'empleador', 'trabajador', 'ninguno'], {
+    error: 'Elige quién puede calificar.',
+  }),
   explicacion,
 });

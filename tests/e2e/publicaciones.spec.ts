@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { crearCuenta, fotoFicticia, titulo } from './ayudas.ts';
+import { aprobar, crearCuenta, fotoFicticia, titulo } from './ayudas.ts';
 import { sinScriptDeGoogle } from './sinGoogle.ts';
 
 const tarjeta = (page: Page, texto: string) => page.getByRole('article').filter({ hasText: texto });
@@ -36,12 +36,17 @@ test('el empleador publica un trabajo; otra cuenta lo ve, lo filtra y deja de ve
   await expect(empleador.getByLabel('Presupuesto en pesos')).toBeFocused();
   await empleador.getByLabel('Presupuesto en pesos').fill('30.000');
   await empleador.getByRole('button', { name: 'Publicar' }).click();
-  await expect(empleador.getByRole('status')).toContainText('Trabajo publicado.');
+  await expect(empleador.getByRole('status')).toContainText('Trabajo enviado a revisión.');
+  await expect(tarjeta(empleador, nombre)).toContainText('En revisión');
   await seVeLaFoto(empleador, nombre, 2);
 
   const trabajador = await (await browser.newContext()).newPage();
   await crearCuenta(trabajador, 'Beto Trabajador', 'Ñuñoa');
   await trabajador.goto('/trabajar/ofertas');
+  await expect(trabajador.getByText(/Cargando/)).toHaveCount(0);
+  await expect(tarjeta(trabajador, nombre)).toHaveCount(0);
+  await aprobar(nombre);
+  await trabajador.reload();
   await expect(tarjeta(trabajador, nombre)).toContainText('Publicado por Ana Empleadora');
   await expect(tarjeta(trabajador, nombre)).toContainText('$30.000');
   await seVeLaFoto(trabajador, nombre, 2);
@@ -64,8 +69,9 @@ test('el empleador publica un trabajo; otra cuenta lo ve, lo filtra y deja de ve
   await empleador.getByLabel('Presupuesto en pesos').fill('45000');
   await empleador.getByRole('button', { name: 'Quitar foto 1' }).click();
   await empleador.getByRole('button', { name: 'Guardar cambios' }).click();
-  await expect(empleador.getByRole('status')).toContainText('Cambios guardados.');
+  await expect(empleador.getByRole('status')).toContainText('Cambios enviados a revisión.');
   await expect(tarjeta(empleador, nombre)).toContainText('$45.000');
+  await expect(tarjeta(empleador, nombre)).toContainText('En revisión');
   await seVeLaFoto(empleador, nombre, 1);
 
   await empleador.getByRole('button', { name: `Cancelar ${nombre}` }).click();
@@ -97,7 +103,8 @@ test('el trabajador publica un oficio con foto de perfil; un invitado lo encuent
   await trabajador.locator('input[type=file]').setInputFiles(await fotoFicticia(trabajador, 'red'));
   await expect(trabajador.getByText('1 de 6 fotos.')).toBeVisible();
   await trabajador.getByRole('button', { name: 'Publicar' }).click();
-  await expect(trabajador.getByRole('status')).toContainText('Oficio publicado.');
+  await expect(trabajador.getByRole('status')).toContainText('Oficio enviado a revisión.');
+  await aprobar(nombre);
 
   // El servidor lleva el nombre nuevo a lo ya publicado.
   await trabajador.goto('/perfil/datos');

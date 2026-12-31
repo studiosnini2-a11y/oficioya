@@ -54,7 +54,7 @@ export const contratarDirecto = onCall(async (peticion) => {
       }
       throw new HttpsError('failed-precondition', 'No se pudo enviar. Vuelve a empezar.');
     }
-    if (!oficio) {
+    if (oficio?.status !== 'OPEN') {
       throw new HttpsError('failed-precondition', 'Este oficio ya no está publicado.');
     }
     const workerId: string = oficio.workerId;

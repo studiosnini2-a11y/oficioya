@@ -257,6 +257,7 @@ describe('contratarDirecto', () => {
     await escribir(`users/${ana.uid}`, { nombre: 'Ana' });
     await escribir(`users/${carla.uid}`, { nombre: 'Carla' });
     await escribir(`services/${oficioId}`, {
+      status: 'OPEN',
       workerId: beto.uid,
       nombre: 'Beto',
       foto: null,

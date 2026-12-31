@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { crearCuenta, fotoFicticia, titulo } from './ayudas.ts';
+import { aprobar, crearCuenta, fotoFicticia, titulo } from './ayudas.ts';
 
 const escribir = async (page: Page, texto: string) => {
   await page.getByLabel('Mensaje', { exact: true }).fill(texto);
@@ -21,7 +21,8 @@ test('dos cuentas postulan y chatean; una tercera no puede leer', async ({
   await empleador.getByLabel('Descripción').fill('No funciona desde ayer.');
   await empleador.getByLabel('Presupuesto en pesos').fill('30000');
   await empleador.getByRole('button', { name: 'Publicar' }).click();
-  await expect(empleador.getByRole('status')).toContainText('Trabajo publicado.');
+  await expect(empleador.getByRole('status')).toContainText('Trabajo enviado a revisión.');
+  await aprobar(trabajo);
 
   // Nadie postula a lo propio.
   await empleador.goto('/trabajar/ofertas?oficio=Electricidad&comuna=Macul');

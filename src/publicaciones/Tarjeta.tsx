@@ -1,10 +1,10 @@
 import { UserCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { GaleriaFotos } from '../fotos/GaleriaFotos.tsx';
-import type { DatosPublicacion } from './tipos.ts';
+import type { DatosPublicacion, Oficio, Trabajo } from './tipos.ts';
 
 interface Props {
-  publicacion: DatosPublicacion & { fotos: string[] };
+  publicacion: DatosPublicacion & Pick<Trabajo | Oficio, 'fotos' | 'status' | 'motivoRevision'>;
   /** Texto ya formateado, por ejemplo "$30.000". */
   monto: string;
   carpetaFotos: string;
@@ -53,6 +53,14 @@ export function Tarjeta(props: Props) {
         fotos={publicacion.fotos}
         descripcion={publicacion.titulo}
       />
+      {publicacion.motivoRevision && (
+        <p className="rounded-lg bg-error-claro px-3 py-2 text-sm text-error whitespace-pre-line wrap-anywhere">
+          <span className="font-semibold">
+            {publicacion.status === 'PENDING_REVIEW' ? 'Rechazo anterior' : 'Motivo'}:
+          </span>{' '}
+          {publicacion.motivoRevision}
+        </p>
+      )}
       {acciones && <div className="flex gap-2">{acciones}</div>}
     </article>
   );

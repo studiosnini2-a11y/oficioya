@@ -35,6 +35,7 @@ export const sinLeer = (chat: Chat, uid: string) => chat.noLeidos[uid] ?? 0;
 /** Por qué no se puede escribir. null si el chat está abierto. */
 export function motivoCierre(chat: Chat): string | null {
   if (chat.trabajoEstado === 'CANCELLED') return 'Trabajo cancelado';
+  if (chat.trabajoEstado === 'TAKEN_DOWN') return 'Publicación dada de baja';
   if (chat.postulacion === 'WITHDRAWN') return 'Postulación retirada';
   if (chat.postulacion === 'NOT_SELECTED') return 'Trabajo asignado a otra persona';
   return null;

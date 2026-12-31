@@ -5,6 +5,8 @@ const comunes = {
   comuna: 'Macul',
   monto: 30000,
   fotos: [],
+  motivoRevision: null,
+  actualizadoEn: new Date('2026-12-30T15:00:00Z'),
 };
 
 export const TRABAJO: Trabajo = {
@@ -28,6 +30,7 @@ export const OFICIO: Oficio = {
   foto: null,
   titulo: 'Gasfitería a domicilio',
   categoria: 'Gasfitería',
+  status: 'OPEN',
 };
 
 export const pagina = <T>(...items: T[]): Pagina<T> => ({ items, siguiente: null });
@@ -49,6 +52,9 @@ export function crearPublicacionesFicticias(
     leerOficio: async () => null,
     guardarOficio: async () => {},
     borrarOficio: async () => {},
+    trabajosPorEstado: async () => pagina(),
+    oficiosPorEstado: async () => pagina(),
+    revisar: async () => {},
     ...cambios,
   };
 }

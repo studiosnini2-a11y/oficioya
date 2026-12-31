@@ -8,7 +8,7 @@ App chilena que conecta a personas que necesitan un trabajo (empleadores) con tr
 
 ## 2. Flujo principal
 
-1. El empleador publica un trabajo (título, categoría, comuna, presupuesto, fecha, fotos), o contrata directo a un trabajador publicado.
+1. El empleador publica un trabajo (título, categoría, comuna, presupuesto, fecha, fotos), que se muestra cuando la administración lo aprueba, o contrata directo a un trabajador publicado.
 2. El trabajador postula y se abre un chat entre ambos.
 3. El empleador envía una oferta formal en el chat.
 4. El trabajador la acepta o la rechaza.
@@ -18,13 +18,29 @@ App chilena que conecta a personas que necesitan un trabajo (empleadores) con tr
 
 ### Estados del trabajo
 
-`OPEN` -> `IN_PROGRESS` -> `PENDING_RELEASE` -> `COMPLETED`
+`PENDING_REVIEW` -> `OPEN` -> `IN_PROGRESS` -> `PENDING_RELEASE` -> `COMPLETED`
 
 Además: `CANCELLED` (nuevo) y `DISPUTED` (nuevo, reemplaza al campo `disputed`).
 
 Una contratación directa parte como `DIRECT_OFFER` (nuevo), visible solo para las dos partes.
 
-Un trabajo aceptado se puede cancelar mientras nadie lo marque como realizado. Un reclamo lo deja en `DISPUTED` hasta que la administración decide si queda `COMPLETED` o `CANCELLED`.
+### Aprobación de publicaciones
+
+Trabajos y oficios usan los mismos estados. Solo `OPEN` es público.
+
+| Estado | En pantalla | Quién lo ve | Qué puede hacer su dueño |
+|---|---|---|---|
+| `PENDING_REVIEW` | En revisión | dueño y administración | editar; cancelar el trabajo o borrar el oficio |
+| `OPEN` | Publicado | cualquiera | lo mismo; al editar vuelve a `PENDING_REVIEW` |
+| `REJECTED` | Rechazado, con motivo | dueño y administración | corregir y enviar de nuevo, cancelar o borrar |
+| `TAKEN_DOWN` | Dado de baja, con motivo | dueño y administración | nada en un trabajo; borrar un oficio. Es definitivo |
+
+- Con un trabajo en revisión o rechazado, los chats que ya existían siguen abiertos, pero no se puede postular, ofertar ni aceptar.
+- Al dar de baja un trabajo, sus chats se cierran con un aviso.
+- Un trabajo con acuerdo no se da de baja, porque ya no es público: se cancela o se reclama.
+- La contratación directa no se revisa, porque nunca es pública, pero solo se puede contratar desde un oficio en `OPEN`.
+
+Un trabajo aceptado se puede cancelar mientras nadie lo marque como realizado. Un reclamo lo deja en `DISPUTED` hasta que la administración decide si queda `COMPLETED` o `CANCELLED`, y quién puede calificar: ambos, solo una parte o ninguno.
 
 Mientras la app no maneje pagos, `PENDING_RELEASE` no se usa: cuando ambos marcan realizado, el trabajo pasa de `IN_PROGRESS` a `COMPLETED`.
 
@@ -101,10 +117,10 @@ El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
 |---|---|---|
 | `users/{uid}` | nombre, comuna, foto, promedio como trabajador y como empleador, verificado | usuarios con sesión, de a un perfil (el nombre también se ve en lo que publica) |
 | `private/{uid}` | teléfono, preferencias | solo el dueño |
-| `services/{id}` | oficios publicados | público |
-| `jobs/{id}` | trabajo, partes, estado, monto | público si está `OPEN`; si no, las partes. Administración, solo con un reclamo abierto |
+| `services/{id}` | oficio y su estado de revisión | público si está `OPEN`; si no, dueño y administración |
+| `jobs/{id}` | trabajo, partes, estado, monto | público si está `OPEN`; si no, las partes. Administración, lo que revisa y los reclamos abiertos |
 | `jobs/{id}/proposals/{workerId}` | postulación | empleador y ese trabajador |
-| `chats/{jobId_workerId}` | participantes, último mensaje, no leídos, última oferta, quién marcó realizado y quién calificó | participantes; administración, solo con un reclamo abierto |
+| `chats/{jobId_workerId}` | participantes, último mensaje, no leídos, última oferta, quién marcó realizado, quién puede calificar tras un reclamo y quién calificó | participantes; administración, solo con un reclamo abierto |
 | `chats/{id}/messages/{id}` | texto, ruta de la foto, tipo, fecha | igual que su chat |
 | `payments/{id}` | monto, comisión, estado, ID de la pasarela | las partes; escribe solo el servidor |
 | `reviews/{jobId_autorId}` | nota de 1 a 5 y comentario | público |
@@ -114,20 +130,20 @@ El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
 
 ### Solo en el servidor
 
-Postular, retirar la postulación, contratar directo, enviar, aceptar o rechazar una oferta, marcar realizado, cancelar un trabajo en curso, confirmar o liberar pagos, abrir y resolver reclamos, calificar y aprobar identidades. El navegador nunca cambia `status`, montos pagados, promedios ni `verified`.
+Aprobar, rechazar y dar de baja publicaciones, postular, retirar la postulación, contratar directo, enviar, aceptar o rechazar una oferta, marcar realizado, cancelar un trabajo en curso, confirmar o liberar pagos, abrir y resolver reclamos, calificar y aprobar identidades. El navegador nunca cambia `status`, montos pagados, promedios ni `verified`.
 
-Al publicar un trabajo, el navegador lo crea y las reglas solo aceptan `OPEN`. Desde ahí, todo cambio de estado, también cancelar, lo hace el servidor.
+Al publicar o editar un trabajo o un oficio, el navegador lo guarda y las reglas solo aceptan `PENDING_REVIEW`. Todo otro cambio de estado, también aprobar y cancelar, lo hace el servidor.
 
 ### Fotos en Storage
 
 | Carpeta | Quién las ve |
 |---|---|
 | `perfiles/{uid}/{foto}` | personas con sesión |
-| `trabajos/{uid}/{jobId}/{foto}` | cualquiera si el trabajo está `OPEN`; si no, las partes y, con un reclamo abierto, administración |
-| `oficios/{uid}/{serviceId}/{foto}` | cualquiera |
+| `trabajos/{uid}/{jobId}/{foto}` | cualquiera si el trabajo está `OPEN`; si no, las partes. Administración, lo que revisa y los reclamos abiertos |
+| `oficios/{uid}/{serviceId}/{foto}` | cualquiera si el oficio está `OPEN`; si no, dueño y administración |
 | `chats/{jobId_workerId}/{uid}/{foto}` | los dos participantes y, con un reclamo abierto, administración; no se borran |
 
-En Firestore se guarda solo el ID de cada foto.
+En Firestore se guarda solo el ID de cada foto. Una foto que está en una publicación no se puede borrar ni reemplazar desde el navegador: así nadie la cambia después de la aprobación.
 
 ## 6. Plan por etapas
 
@@ -141,7 +157,8 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 | 3. Postulación y chat | Postular, retirar, mensajes, fotos, no leídos | Dos cuentas chatean; una tercera no puede leer |
 | 4. Oferta y avance | Oferta, aceptar, rechazar, marcar realizado | Dos trabajadores no pueden tomar el mismo trabajo |
 | 5. Calificaciones y reclamos | Estrellas, promedio, reclamos, panel de administración | La nota persiste y no se puede repetir |
-| 6. Identidad | RUT, documentos, revisión manual | Solo administración ve los documentos |
+| 5b. Aprobación | Aprobar, rechazar y dar de baja publicaciones | Nada se muestra sin aprobación |
+| 6. Identidad | RUT, documentos, revisión manual; exigida antes de publicar, postular o contratar | Solo administración ve los documentos y nadie sin verificar trata con otros |
 | 7. Pagos | Pasarela en modo prueba y luego real | Cada pago cuadra con la pasarela |
 | 8. Lanzamiento | Términos, privacidad, respaldos, monitoreo, piloto | Piloto en una comuna sin errores graves |
 
@@ -160,7 +177,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 5 (calificaciones y reclamos), terminada. Sigue la aprobación de publicaciones
+- **Etapa actual:** 5b (aprobación de publicaciones), terminada. Sigue la etapa 6 (identidad)
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -191,13 +208,18 @@ Actualizar al final de cada chat.
     - Contratar directo desde Buscar, visible solo para las dos partes, y cancelarlo mientras no lo acepten
     - Acciones según el rol, que sale de comparar `clientId` y `workerId`
     - Reglas con pruebas: nadie cambia ofertas, acuerdos ni estados desde el navegador
-  - Etapa 5 (calificaciones y reclamos), con pruebas automáticas y los emuladores. Nini probó las calificaciones el 31-12-2026; la cancelación y los reclamos los probará junto con su perfil de administración. No está publicada en `oficioya-dev`:
+  - Etapa 5 (calificaciones y reclamos), probada por Nini el 31-12-2026 con los emuladores, incluidos cancelar un trabajo aceptado y resolver un reclamo. No está publicada en `oficioya-dev`:
     - Al terminar el trabajo, cada parte califica a la otra de 1 a 5 estrellas, con comentario opcional, una sola vez
     - Perfil de cada persona con su promedio, sus notas y los comentarios. Se abre desde Ofertas, Buscar, el chat y Mi cuenta
     - Cancelar un trabajo ya aceptado, con motivo, mientras nadie lo haya marcado como realizado
-    - Abrir un reclamo, que congela el trabajo. Panel de administración para leer el caso y dejarlo realizado o cancelado, con una explicación para ambos
+    - Abrir un reclamo, que congela el trabajo. Panel de administración para leer el caso y dejarlo realizado o cancelado, con una explicación para ambos, y elegir quién puede calificar
     - `npm.cmd run administrador correo@example.com`: da el permiso de administración en los emuladores
     - Reglas de `reviews`, `disputes` y `admins`, con pruebas: nadie se da permisos, cambia su promedio ni resuelve reclamos desde el navegador
+  - Etapa 5b, aprobación de publicaciones (pedido de Nini), probada por Nini el 31-12-2026 con los emuladores, en Windows ("funciona bien"). No está publicada en `oficioya-dev`:
+    - Los trabajos y oficios nuevos o editados quedan "En revisión" y no los ve nadie más
+    - Panel "Administración: publicaciones": aprobar, rechazar con motivo y dar de baja con motivo. Quien publicó lee el motivo en su lista
+    - Si la publicación cambia mientras se revisa, no se aprueba: hay que leer la versión nueva
+    - Reglas de `jobs`, `services` y fotos con pruebas: nadie aprueba lo suyo desde el navegador ni cambia una foto ya publicada
 - **Decisiones tomadas:**
   - Partir de cero, con los datos en Santiago (`southamerica-west1`)
   - Dejar los cobros para el final (Nini, 31-12-2026): Storage y Cloud Functions se desarrollan y prueban con emuladores, sin activar Blaze. Sin Blaze, las fotos y el servidor no pueden funcionar en internet: habrá que decidirlo antes del piloto
@@ -226,7 +248,8 @@ Actualizar al final de cada chat.
   - A quienes no fueron elegidos no se les dice a quién se asignó
   - Con el trabajo en curso o realizado, el chat sigue abierto para coordinar el pago
   - Dos promedios por persona, uno como trabajador y otro como empleador, porque una misma cuenta puede usar ambos modos
-  - Una calificación no se edita ni se borra. Solo se califica un trabajo realizado, no uno cancelado
+  - Una calificación no se edita ni se borra. Se califica un trabajo realizado. Uno cancelado, solo si hubo un reclamo y la administración lo permitió
+  - Al resolver un reclamo, la administración elige quién califica: ambos, solo el empleador, solo el trabajador o ninguno (pedido de Nini, 31-12-2026). Por ejemplo, solo el empleador si el trabajador no llegó
   - Las calificaciones son públicas; el perfil pide iniciar sesión
   - Un trabajo en curso lo puede cancelar cualquiera de las dos partes. Si alguien ya lo marcó como realizado, solo queda el reclamo
   - Si una parte cancela y la otra no está de acuerdo, esta puede abrir un reclamo
@@ -234,12 +257,18 @@ Actualizar al final de cada chat.
   - La app avisa que no puede devolver dinero, porque no maneja el pago
   - Administra quien esté en la colección `admins`. En los emuladores se agrega con un comando; en un proyecto real, desde la consola de Firebase. No hay botón en la app para darse ese permiso
   - La administración lee el chat y las fotos de las dos partes solo mientras el reclamo está abierto, y no puede resolver uno en que participa
-- **Próximo paso:** aprobar, rechazar y dar de baja publicaciones desde el panel de administración (pedido de Nini); después, etapa 6 (identidad), que se exigirá antes de publicar, postular o contratar (decisión de Nini, 31-12-2026)
+  - Toda publicación se aprueba antes de mostrarse, y editarla la devuelve a revisión, aunque el cambio sea pequeño
+  - Habrá dos cuentas administradoras (Nini, 31-12-2026). El permiso se da por UID en `admins`, nunca por correo: hoy alguien puede registrarse con un correo ajeno. Los correos no se escriben aquí porque el repositorio es público
+  - Una cuenta administradora puede aprobar sus propias publicaciones, pero no resolver un reclamo en que participa
+  - La identidad se exigirá antes de publicar, postular o contratar, no al registrarse: cualquiera puede registrarse y mirar (Nini, 31-12-2026)
+- **Próximo paso:** etapa 6 (identidad)
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
   - Decidir si una calificación debe quedar oculta hasta que la otra persona también califique, para evitar represalias
   - Decidir cómo quitar un comentario ofensivo o con datos personales antes de abrir al público
-  - La administración no recibe avisos de reclamos nuevos: hay que revisar el panel
+  - La administración no recibe avisos de reclamos ni de publicaciones nuevas: hay que revisar el panel. Si nadie lo revisa, nada se publica
+  - El nombre y la foto de perfil no pasan por revisión, y se ven en lo publicado
+  - Decidir si más adelante solo se revisan las cuentas nuevas
   - Decidir si el empleador podrá retirar una oferta sin reemplazarla ni cancelar el trabajo
   - Decidir si hará falta bloquear o denunciar a una persona en el chat antes de abrir al público
   - App Check: agregarlo antes de publicar la app en internet. También limita que alguien suba fotos en exceso

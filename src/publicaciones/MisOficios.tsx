@@ -8,6 +8,7 @@ import { PideCuenta } from '../componentes/PideCuenta.tsx';
 import { useAvisoDeNavegacion } from '../componentes/useAvisoDeNavegacion.ts';
 import { useSesion } from '../cuentas/contexto.ts';
 import { useServicios } from '../servicios/contexto.ts';
+import { esEditable, NOMBRE_ESTADO } from './estados.ts';
 import { ListaPublicaciones } from './ListaPublicaciones.tsx';
 import { TarjetaOficio } from './TarjetaOficio.tsx';
 import type { Oficio } from './tipos.ts';
@@ -55,15 +56,18 @@ function Lista({ uid }: { uid: string }) {
         {(oficio) => (
           <TarjetaOficio
             oficio={oficio}
+            etiquetas={[NOMBRE_ESTADO[oficio.status]]}
             acciones={
               <>
-                <EnlaceBoton
-                  variante="secundario"
-                  to={`/trabajar/oficio/${oficio.id}/editar`}
-                  aria-label={`Editar ${oficio.titulo}`}
-                >
-                  Editar
-                </EnlaceBoton>
+                {esEditable(oficio.status) && (
+                  <EnlaceBoton
+                    variante="secundario"
+                    to={`/trabajar/oficio/${oficio.id}/editar`}
+                    aria-label={`Editar ${oficio.titulo}`}
+                  >
+                    Editar
+                  </EnlaceBoton>
+                )}
                 <Boton
                   variante="secundario"
                   aria-label={`Borrar ${oficio.titulo}`}

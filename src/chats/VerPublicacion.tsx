@@ -34,6 +34,6 @@ function Contenido({ trabajoId }: { trabajoId: string }) {
   const lectura = usePublicacion(trabajoId, publicaciones.leerTrabajo);
   if (lectura.tipo === 'cargando') return <p className="text-suave">Cargando…</p>;
   if (lectura.tipo === 'error') return <Aviso tipo="error">{lectura.mensaje}</Aviso>;
-  if (!lectura.valor) return <Aviso tipo="error">Esta publicación ya no existe.</Aviso>;
+  if (!lectura.valor) return <Aviso tipo="error">Esta publicación no está disponible.</Aviso>;
   return <TarjetaTrabajo trabajo={lectura.valor} mostrarAutor />;
 }

@@ -19,26 +19,37 @@ export interface DatosContratacion extends DatosPublicacion {
 
 export type DatosOficio = DatosPublicacion;
 
-export interface Trabajo extends DatosTrabajo {
+/** Por estos estados pasa todo lo que se publica. OPEN es lo único público. */
+export type EstadoRevision = 'PENDING_REVIEW' | 'OPEN' | 'REJECTED' | 'TAKEN_DOWN';
+
+export interface Revisable {
+  /** Por qué se rechazó o se dio de baja. Al editarla se conserva hasta la nueva decisión. */
+  motivoRevision: string | null;
+  /** Última edición de su dueño. Sirve para no aprobar algo distinto de lo leído. */
+  actualizadoEn: Date;
+}
+
+export interface Trabajo extends DatosTrabajo, Revisable {
   id: string;
   clientId: string;
   nombre: string;
   /** IDs de las fotos en Storage. */
   fotos: string[];
-  status: 'OPEN' | 'DIRECT_OFFER' | 'IN_PROGRESS' | 'DISPUTED' | 'COMPLETED' | 'CANCELLED';
+  status: EstadoRevision | 'DIRECT_OFFER' | 'IN_PROGRESS' | 'DISPUTED' | 'COMPLETED' | 'CANCELLED';
   /** null mientras nadie lo tome. */
   workerId: string | null;
   /** Lo que se aceptó en la oferta, que puede ser distinto de lo publicado. */
   acuerdo: { monto: number; fecha: Date } | null;
 }
 
-export interface Oficio extends DatosOficio {
+export interface Oficio extends DatosOficio, Revisable {
   id: string;
   workerId: string;
   nombre: string;
   /** ID de la foto de perfil de quien ofrece el oficio. */
   foto: string | null;
   fotos: string[];
+  status: EstadoRevision;
 }
 
 export interface Filtro {
@@ -51,6 +62,14 @@ export interface Pagina<T> {
   /** Pide la página siguiente. null si no hay más. */
   siguiente: (() => Promise<Pagina<T>>) | null;
 }
+
+export type TipoPublicacion = 'trabajo' | 'oficio';
+
+/** Al aprobar o rechazar se indica qué versión se leyó. */
+export type Decision =
+  | { decision: 'aprobar'; leida: Date }
+  | { decision: 'rechazar'; leida: Date; motivo: string }
+  | { decision: 'darDeBaja'; motivo: string };
 
 /** Una foto ya guardada (su ID) o una nueva por subir. */
 export type FotoPorGuardar = string | Blob;
@@ -79,4 +98,9 @@ export interface ServicioPublicaciones {
   leerOficio(id: string): Promise<Oficio | null>;
   guardarOficio(uid: string, id: string, datos: DatosOficio, fotos: FotoPorGuardar[]): Promise<void>;
   borrarOficio(id: string): Promise<void>;
+
+  /** Estas tres son solo para la administración: lo revisan las reglas y el servidor. */
+  trabajosPorEstado(estado: EstadoRevision): Promise<Pagina<Trabajo>>;
+  oficiosPorEstado(estado: EstadoRevision): Promise<Pagina<Oficio>>;
+  revisar(tipo: TipoPublicacion, id: string, decision: Decision): Promise<void>;
 }

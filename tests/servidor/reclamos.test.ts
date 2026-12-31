@@ -31,7 +31,11 @@ async function enCurso(estado: 'IN_PROGRESS' | 'COMPLETED' = 'IN_PROGRESS') {
 
 const MOTIVO = 'No llegó a la hora acordada.';
 const RECLAMO = { motivo: 'No llegó', detalle: 'Esperé dos horas y no apareció.' };
-const DECISION = { resultado: 'CANCELLED', explicacion: 'El chat muestra que no llegó.' };
+const DECISION = {
+  resultado: 'CANCELLED',
+  califican: 'ambos',
+  explicacion: 'El chat muestra que no llegó.',
+};
 
 describe('calificar', () => {
   it('guarda cada nota una sola vez y calcula el promedio por rol', async () => {
@@ -207,6 +211,39 @@ describe('reclamos', () => {
     });
     expect(await avisosDe(chatDeBeto)).toHaveLength(2);
     await beto.calificar({ trabajoId: id, nota: 4, comentario: '' });
+  });
+
+  it.each([
+    ['CANCELLED', 'empleador', true, false],
+    ['CANCELLED', 'trabajador', false, true],
+    ['CANCELLED', 'ambos', true, true],
+    ['COMPLETED', 'ninguno', false, false],
+  ])('resuelto %s, califica: %s', async (resultado, califican, puedeAna, puedeBeto) => {
+    const { ana, beto, dani, id, chatDeBeto } = await enCurso();
+    await ana.abrirReclamo({ trabajoId: id, ...RECLAMO });
+    await dani.resolverReclamo({ trabajoId: id, ...DECISION, resultado, califican });
+    const permitidos = [...(puedeAna ? [ana.uid] : []), ...(puedeBeto ? [beto.uid] : [])];
+    expect(await leer(`chats/${chatDeBeto}`)).toMatchObject({ puedenCalificar: permitidos });
+    for (const [quien, puede] of [
+      [ana, puedeAna],
+      [beto, puedeBeto],
+    ] as const) {
+      const intento = quien.calificar({ trabajoId: id, nota: 2, comentario: '' });
+      if (puede) await intento;
+      else await expect(intento).rejects.toThrow('decidió que no calificas');
+      expect((await leer(`reviews/${id}_${quien.uid}`)) !== undefined).toBe(puede);
+    }
+  });
+
+  it('exige decidir quién califica', async () => {
+    const { ana, dani, id } = await enCurso();
+    await ana.abrirReclamo({ trabajoId: id, ...RECLAMO });
+    for (const califican of [undefined, 'todos', ana.uid]) {
+      await expect(
+        dani.resolverReclamo({ trabajoId: id, ...DECISION, califican }),
+      ).rejects.toMatchObject(rechazo('invalid-argument'));
+    }
+    expect(await leer(`jobs/${id}`)).toMatchObject({ status: 'DISPUTED' });
   });
 
   it('nadie resuelve un reclamo propio, aunque administre', async () => {

@@ -2,6 +2,9 @@ import type { Pagina } from '../publicaciones/tipos.ts';
 
 export type Resultado = 'COMPLETED' | 'CANCELLED';
 
+/** Quiénes pueden calificar después de un reclamo. */
+export type Califican = 'ambos' | 'empleador' | 'trabajador' | 'ninguno';
+
 export interface Reclamo {
   /** Es el mismo ID del trabajo: hay un solo reclamo por trabajo. */
   id: string;
@@ -20,7 +23,8 @@ export interface Reclamo {
   motivo: string;
   detalle: string;
   estado: 'OPEN' | 'RESOLVED';
-  resolucion: { resultado: Resultado; explicacion: string } | null;
+  /** Los reclamos resueltos antes de poder elegir quién califica traen null. */
+  resolucion: { resultado: Resultado; califican: Califican | null; explicacion: string } | null;
   creadoEn: Date;
 }
 
@@ -31,6 +35,7 @@ export interface DatosReclamo {
 
 export interface DatosResolucion {
   resultado: Resultado;
+  califican: Califican;
   explicacion: string;
 }
 
