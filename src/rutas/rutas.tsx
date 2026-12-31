@@ -1,15 +1,21 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { MarcoModo } from '../componentes/MarcoModo.tsx';
+import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
+import { PantallaCompletarPerfil } from '../pantallas/PantallaCompletarPerfil.tsx';
+import { PantallaDatos } from '../pantallas/PantallaDatos.tsx';
 import { PantallaError } from '../pantallas/PantallaError.tsx';
+import { PantallaIngresar } from '../pantallas/PantallaIngresar.tsx';
 import { PantallaInicio } from '../pantallas/PantallaInicio.tsx';
 import { PantallaNoEncontrada } from '../pantallas/PantallaNoEncontrada.tsx';
 import { PantallaPendiente } from '../pantallas/PantallaPendiente.tsx';
 import { PantallaPerfil } from '../pantallas/PantallaPerfil.tsx';
-import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
+import { PantallaRecuperar } from '../pantallas/PantallaRecuperar.tsx';
+import { GuardiaSesion, RequiereCuenta } from './GuardiaSesion.tsx';
 import { PESTANAS_CONTRATAR, PESTANAS_TRABAJAR } from './pestanas.ts';
 
 export const rutas: RouteObject[] = [
   {
+    element: <GuardiaSesion />,
     errorElement: <PantallaError mensaje="Ocurrió un error inesperado." />,
     children: [
       { path: '/', element: <PantallaInicio /> },
@@ -91,60 +97,48 @@ export const rutas: RouteObject[] = [
         ],
       },
       { path: '/perfil', element: <PantallaPerfil /> },
+      { path: '/ingresar', element: <PantallaIngresar key="ingreso" modo="ingreso" /> },
+      { path: '/registro', element: <PantallaIngresar key="registro" modo="registro" /> },
+      { path: '/recuperar', element: <PantallaRecuperar /> },
+      { path: '/completar-perfil', element: <PantallaCompletarPerfil /> },
       {
-        path: '/perfil/datos',
-        element: (
-          <PaginaSimple volverA="/perfil" etiquetaVolver="Mi cuenta">
-            <PantallaPendiente
-              titulo="Datos personales"
-              descripcion="Aquí podrás editar tu nombre, comuna, teléfono y foto."
-            />
-          </PaginaSimple>
-        ),
-      },
-      {
-        path: '/perfil/oficios',
-        element: (
-          <PaginaSimple volverA="/perfil" etiquetaVolver="Mi cuenta">
-            <PantallaPendiente
-              titulo="Mis oficios"
-              descripcion="Aquí verás los oficios que tengas publicados."
-            />
-          </PaginaSimple>
-        ),
-      },
-      {
-        path: '/perfil/identidad',
-        element: (
-          <PaginaSimple volverA="/perfil" etiquetaVolver="Mi cuenta">
-            <PantallaPendiente
-              titulo="Verificación de identidad"
-              descripcion="Aquí podrás verificar tu identidad. Por ahora no envíes ningún documento."
-            />
-          </PaginaSimple>
-        ),
-      },
-      {
-        path: '/perfil/configuracion',
-        element: (
-          <PaginaSimple volverA="/perfil" etiquetaVolver="Mi cuenta">
-            <PantallaPendiente
-              titulo="Configuración"
-              descripcion="Aquí podrás elegir qué avisos recibir."
-            />
-          </PaginaSimple>
-        ),
-      },
-      {
-        path: '/ingresar',
-        element: (
-          <PaginaSimple volverA="/perfil" etiquetaVolver="Volver">
-            <PantallaPendiente
-              titulo="Iniciar sesión"
-              descripcion="Aquí podrás crear tu cuenta o entrar con correo o Google."
-            />
-          </PaginaSimple>
-        ),
+        element: <RequiereCuenta />,
+        children: [
+          { path: '/perfil/datos', element: <PantallaDatos /> },
+          {
+            path: '/perfil/oficios',
+            element: (
+              <PaginaSimple volverA="/perfil" etiquetaVolver="Mi cuenta">
+                <PantallaPendiente
+                  titulo="Mis oficios"
+                  descripcion="Aquí verás los oficios que tengas publicados."
+                />
+              </PaginaSimple>
+            ),
+          },
+          {
+            path: '/perfil/identidad',
+            element: (
+              <PaginaSimple volverA="/perfil" etiquetaVolver="Mi cuenta">
+                <PantallaPendiente
+                  titulo="Verificación de identidad"
+                  descripcion="Aquí podrás verificar tu identidad. Por ahora no envíes ningún documento."
+                />
+              </PaginaSimple>
+            ),
+          },
+          {
+            path: '/perfil/configuracion',
+            element: (
+              <PaginaSimple volverA="/perfil" etiquetaVolver="Mi cuenta">
+                <PantallaPendiente
+                  titulo="Configuración"
+                  descripcion="Aquí podrás elegir qué avisos recibir."
+                />
+              </PaginaSimple>
+            ),
+          },
+        ],
       },
       { path: '*', element: <PantallaNoEncontrada /> },
     ],

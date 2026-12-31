@@ -95,7 +95,7 @@ El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
 
 | Colección | Contenido | Quién lee |
 |---|---|---|
-| `users/{uid}` | nombre, comuna, foto, promedio, verificado | usuarios con sesión |
+| `users/{uid}` | nombre, comuna, foto, promedio, verificado | usuarios con sesión, de a un perfil |
 | `private/{uid}` | teléfono, preferencias | solo el dueño |
 | `services/{id}` | oficios publicados | público |
 | `jobs/{id}` | trabajo, partes, estado, monto | público si está `OPEN`; si no, las partes |
@@ -142,17 +142,26 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 1 (cuentas), por empezar
-- **Terminado:** etapa 0 (base), probada por Nini en su celular el 31-12-2026
-  - Proyecto con React, TypeScript estricto, Vite, Tailwind y React Router
-  - Diseño del prototipo y navegación para celular: inicio, modo trabajar, modo contratar y perfil. Las secciones dicen "Estamos construyendo esta parte", sin datos inventados
-  - Entornos separados: la app no inicia ni compila si falta configuración o si un entorno apunta al proyecto de otro
-  - Emuladores de Auth, Firestore y Storage
-  - Reglas de Firestore y Storage cerradas por completo, con pruebas
+- **Etapa actual:** 2 (trabajos y oficios), por empezar
+- **Terminado:**
+  - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
+  - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
+    - Registro e ingreso con correo, recuperar contraseña y cerrar sesión
+    - Ingreso con Google, que se prueba a mano con una cuenta real
+    - Modo invitado: solo mira; las secciones personales piden iniciar sesión
+    - Perfil con nombre, comuna y teléfono. Los datos siguen ahí al recargar
+    - Reglas de `users` y `private`, con pruebas. El resto sigue cerrado
 - **Decisiones tomadas:**
   - Partir de cero, con los datos en Santiago (`southamerica-west1`)
   - La billetera no aparece hasta la etapa 7, y los textos no hablan de cobrar ni liberar pagos, porque la primera versión no maneja dinero
   - Se necesitan Node 24.12 o superior y, para los emuladores, Java 25 o superior
-- **Próximo paso:** etapa 1 (cuentas). Requiere activar el acceso con correo y con Google en `oficioya-dev`
-- **Pendiente:** las reglas aún no se publican en `oficioya-dev`; App Check se agrega cuando la app se conecte a ese proyecto
+  - El perfil se completa en un segundo paso, igual para correo y Google. Si se corta a la mitad, la app lo pide de nuevo al entrar
+  - El teléfono es opcional y privado: se guarda en `private/{uid}` y solo lo lee su dueño
+  - La contraseña pide 8 caracteres como mínimo en la app
+  - La foto de perfil queda para la etapa 2, porque Storage exige el plan Blaze. Mientras, se ven las iniciales
+  - Se usan las 8 comunas del prototipo hasta decidir dónde parte el piloto
+- **Próximo paso:** etapa 2 (trabajos y oficios). Las fotos necesitan Storage, que exige el plan Blaze: configurar antes las alertas de presupuesto
+- **Pendiente:**
+  - App Check: agregarlo antes de publicar la app en internet
+  - Decidir si se exigirá confirmar el correo. Hoy alguien puede registrarse con un correo que no es suyo
 - **Errores conocidos:** ninguno en la base nueva. Los de la sección 4 son del prototipo y se resuelven en su etapa

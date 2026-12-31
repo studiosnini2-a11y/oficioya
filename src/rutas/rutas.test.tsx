@@ -1,14 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { rutas } from './rutas.tsx';
+import { abrirApp, titulo } from '../pruebas/abrirApp.tsx';
+import { ANA, crearCuentasFicticias, PERFIL_ANA } from '../pruebas/cuentasFicticias.ts';
 
-function abrir(ruta: string) {
-  render(<RouterProvider router={createMemoryRouter(rutas, { initialEntries: [ruta] })} />);
-}
-
-const titulo = (name: string) => screen.findByRole('heading', { level: 1, name });
+const abrir = (ruta: string) =>
+  abrirApp(ruta, crearCuentasFicticias({ usuario: ANA, perfil: PERFIL_ANA }));
 
 describe('navegación', () => {
   it('entra a cada modo, recorre sus pestañas y vuelve al inicio', async () => {
@@ -37,7 +34,9 @@ describe('navegación', () => {
     ['/perfil/oficios', 'Mis oficios'],
     ['/perfil/identidad', 'Verificación de identidad'],
     ['/perfil/configuracion', 'Configuración'],
-    ['/ingresar', 'Iniciar sesión'],
+    ['/recuperar', 'Recuperar contraseña'],
+    ['/ingresar', '¿Qué quieres hacer hoy?'],
+    ['/completar-perfil', '¿Qué quieres hacer hoy?'],
     ['/no-existe', 'No encontramos esta página'],
   ])('%s abre "%s"', async (ruta, esperado) => {
     abrir(ruta);

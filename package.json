@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:celular": "vite --host",
+    "dev:celular": "vite --host --mode desarrollo",
     "emuladores": "firebase emulators:start --project demo-oficioya",
     "build": "tsc -b && vite build --mode development",
     "build:desarrollo": "tsc -b && vite build --mode desarrollo",
@@ -18,7 +18,8 @@
     "lint": "eslint .",
     "test": "vitest run --project app",
     "test:reglas": "firebase emulators:exec --only firestore,storage --project demo-oficioya \"vitest run --project reglas\"",
-    "test:e2e": "playwright test",
+    "test:e2e": "firebase emulators:exec --only auth,firestore --project demo-oficioya \"playwright test\"",
+    "publicar:reglas": "firebase deploy --only firestore:rules --project desarrollo",
     "revisar": "npm run lint && npm run build && npm test && npm run test:reglas"
   },
   "dependencies": {

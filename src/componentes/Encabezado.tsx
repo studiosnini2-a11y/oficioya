@@ -1,5 +1,7 @@
 import { ArrowLeft, User } from 'lucide-react';
 import { Link } from 'react-router';
+import { useSesion } from '../cuentas/contexto.ts';
+import { Iniciales } from './Iniciales.tsx';
 
 interface Props {
   /** Sin este dato se muestra la marca OficioYa. */
@@ -8,6 +10,7 @@ interface Props {
 }
 
 export function Encabezado({ volver, mostrarPerfil = true }: Props) {
+  const { estado } = useSesion();
   return (
     <header className="flex min-h-14 items-center justify-between rounded-xl bg-marca px-3 text-white">
       {volver ? (
@@ -27,7 +30,11 @@ export function Encabezado({ volver, mostrarPerfil = true }: Props) {
           aria-label="Abrir perfil"
           className="flex size-11 items-center justify-center rounded-lg focus-visible:outline-white"
         >
-          <User aria-hidden className="size-5" />
+          {estado.tipo === 'activa' ? (
+            <Iniciales nombre={estado.perfil.nombre} className="size-9 bg-white text-sm text-marca" />
+          ) : (
+            <User aria-hidden className="size-5" />
+          )}
         </Link>
       )}
     </header>
