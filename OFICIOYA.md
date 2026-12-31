@@ -142,8 +142,8 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 0 (base), falta que Nini la abra en su celular
-- **Terminado:**
+- **Etapa actual:** 1 (cuentas), por empezar
+- **Terminado:** etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Proyecto con React, TypeScript estricto, Vite, Tailwind y React Router
   - Diseño del prototipo y navegación para celular: inicio, modo trabajar, modo contratar y perfil. Las secciones dicen "Estamos construyendo esta parte", sin datos inventados
   - Entornos separados: la app no inicia ni compila si falta configuración o si un entorno apunta al proyecto de otro
