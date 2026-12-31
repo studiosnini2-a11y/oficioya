@@ -160,7 +160,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 5 (calificaciones y reclamos), programada; falta que Nini la pruebe
+- **Etapa actual:** 5 (calificaciones y reclamos), terminada. Sigue la aprobación de publicaciones
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -191,7 +191,7 @@ Actualizar al final de cada chat.
     - Contratar directo desde Buscar, visible solo para las dos partes, y cancelarlo mientras no lo acepten
     - Acciones según el rol, que sale de comparar `clientId` y `workerId`
     - Reglas con pruebas: nadie cambia ofertas, acuerdos ni estados desde el navegador
-  - Etapa 5 (calificaciones y reclamos), con pruebas automáticas y los emuladores. No está publicada en `oficioya-dev`:
+  - Etapa 5 (calificaciones y reclamos), con pruebas automáticas y los emuladores. Nini probó las calificaciones el 31-12-2026; la cancelación y los reclamos los probará junto con su perfil de administración. No está publicada en `oficioya-dev`:
     - Al terminar el trabajo, cada parte califica a la otra de 1 a 5 estrellas, con comentario opcional, una sola vez
     - Perfil de cada persona con su promedio, sus notas y los comentarios. Se abre desde Ofertas, Buscar, el chat y Mi cuenta
     - Cancelar un trabajo ya aceptado, con motivo, mientras nadie lo haya marcado como realizado
@@ -234,7 +234,7 @@ Actualizar al final de cada chat.
   - La app avisa que no puede devolver dinero, porque no maneja el pago
   - Administra quien esté en la colección `admins`. En los emuladores se agrega con un comando; en un proyecto real, desde la consola de Firebase. No hay botón en la app para darse ese permiso
   - La administración lee el chat y las fotos de las dos partes solo mientras el reclamo está abierto, y no puede resolver uno en que participa
-- **Próximo paso:** que Nini pruebe la etapa 5 con tres cuentas (empleador, trabajador y administración); después, etapa 6 (identidad)
+- **Próximo paso:** aprobar, rechazar y dar de baja publicaciones desde el panel de administración (pedido de Nini); después, etapa 6 (identidad), que se exigirá antes de publicar, postular o contratar (decisión de Nini, 31-12-2026)
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
   - Decidir si una calificación debe quedar oculta hasta que la otra persona también califique, para evitar represalias
