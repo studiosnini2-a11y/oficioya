@@ -31,7 +31,7 @@ export function BotonPostular({ trabajo }: { trabajo: Trabajo }) {
     estado.tipo === 'lista'
       ? estado.datos.find(({ jobId, workerId }) => jobId === trabajo.id && workerId === uid)
       : undefined;
-  if (chat?.postulacion === 'APPLIED') {
+  if (chat && chat.postulacion !== 'WITHDRAWN') {
     return (
       <EnlaceBoton
         variante="secundario"

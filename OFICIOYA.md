@@ -24,6 +24,8 @@ Además: `CANCELLED` (nuevo) y `DISPUTED` (nuevo, reemplaza al campo `disputed`)
 
 Una contratación directa parte como `DIRECT_OFFER` (nuevo), visible solo para las dos partes.
 
+Mientras la app no maneje pagos, `PENDING_RELEASE` no se usa: cuando ambos marcan realizado, el trabajo pasa de `IN_PROGRESS` a `COMPLETED`.
+
 ## 3. Funciones que se conservan
 
 - Registro con correo y con Google; modo invitado de solo lectura
@@ -100,7 +102,7 @@ El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
 | `services/{id}` | oficios publicados | público |
 | `jobs/{id}` | trabajo, partes, estado, monto | público si está `OPEN`; si no, las partes |
 | `jobs/{id}/proposals/{workerId}` | postulación | empleador y ese trabajador |
-| `chats/{jobId_workerId}` | participantes, último mensaje, no leídos | participantes |
+| `chats/{jobId_workerId}` | participantes, último mensaje, no leídos, última oferta, quién marcó realizado | participantes |
 | `chats/{id}/messages/{id}` | texto, ruta de la foto, tipo, fecha | participantes |
 | `payments/{id}` | monto, comisión, estado, ID de la pasarela | las partes; escribe solo el servidor |
 | `reviews/{jobId_autorId}` | nota de 1 a 5 y comentario | público |
@@ -109,7 +111,7 @@ El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
 
 ### Solo en el servidor
 
-Postular, retirar la postulación, aceptar oferta, marcar realizado, confirmar o liberar pagos, abrir y resolver reclamos, calificar y aprobar identidades. El navegador nunca cambia `status`, montos pagados, promedios ni `verified`.
+Postular, retirar la postulación, contratar directo, enviar, aceptar o rechazar una oferta, marcar realizado, confirmar o liberar pagos, abrir y resolver reclamos, calificar y aprobar identidades. El navegador nunca cambia `status`, montos pagados, promedios ni `verified`.
 
 Al publicar un trabajo, el navegador lo crea y las reglas solo aceptan `OPEN`. Desde ahí, todo cambio de estado, también cancelar, lo hace el servidor.
 
@@ -155,7 +157,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 4 (oferta y avance), por empezar
+- **Etapa actual:** 4 (oferta y avance), programada; falta que Nini la pruebe
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -179,6 +181,13 @@ Actualizar al final de cada chat.
     - Lista de chats por persona o por trabajo, "Ver postulantes" en cada trabajo y "Mis trabajos" del trabajador con sus postulaciones
     - Al cancelar un trabajo, el servidor avisa en sus chats
     - Reglas de `proposals`, `chats`, `messages` y fotos de chat, con pruebas: una tercera persona no puede leer ni escribir
+  - Etapa 4 (oferta y avance), con pruebas automáticas y los emuladores. No está publicada en `oficioya-dev`:
+    - Oferta en el chat con monto y fecha acordada, ambos obligatorios. Se puede cambiar mientras no la acepten
+    - El trabajador la acepta o la rechaza. Si dos aceptan a la vez, solo una persona se queda con el trabajo; a los demás se les avisa y su chat se cierra
+    - Cada parte marca el trabajo como realizado; con las dos, queda realizado
+    - Contratar directo desde Buscar, visible solo para las dos partes, y cancelarlo mientras no lo acepten
+    - Acciones según el rol, que sale de comparar `clientId` y `workerId`
+    - Reglas con pruebas: nadie cambia ofertas, acuerdos ni estados desde el navegador
 - **Decisiones tomadas:**
   - Partir de cero, con los datos en Santiago (`southamerica-west1`)
   - Dejar los cobros para el final (Nini, 31-12-2026): Storage y Cloud Functions se desarrollan y prueban con emuladores, sin activar Blaze. Sin Blaze, las fotos y el servidor no pueden funcionar en internet: habrá que decidirlo antes del piloto
@@ -201,10 +210,17 @@ Actualizar al final de cada chat.
   - Los mensajes tienen 1.000 caracteres como máximo y una foto cada uno
   - La oferta formal de la etapa 4 debe incluir la fecha acordada (pedido de Nini)
   - Por ahora la app no cobra ni dice que retiene dinero: el pago se acuerda por fuera. Cómo ganar dinero se verá después (Nini, 31-12-2026)
-- **Próximo paso:** etapa 4 (oferta y avance), también con emuladores
+  - La oferta siempre lleva fecha acordada (pedido de Nini), futura y dentro de un año
+  - La app no cobra ni dice que retiene dinero: el pago se acuerda por fuera (Nini, 31-12-2026). La forma de monetizar se verá después
+  - Se puede ofrecer el mismo trabajo a varias personas: se lo queda la primera que acepte
+  - A quienes no fueron elegidos no se les dice a quién se asignó
+  - Con el trabajo en curso o realizado, el chat sigue abierto para coordinar el pago
+  - Un trabajo en curso no se puede cancelar ni deshacer por ahora: se resolverá junto con los reclamos (etapa 5)
+- **Próximo paso:** que Nini pruebe la etapa 4 con dos cuentas; después, etapa 5 (calificaciones y reclamos)
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
-  - Botón para contratar directo (etapa 4)
+  - Qué hacer si una parte no llega o no marca realizado: cancelar un trabajo en curso (etapa 5)
+  - Decidir si el empleador podrá retirar una oferta sin reemplazarla ni cancelar el trabajo
   - Decidir si hará falta bloquear o denunciar a una persona en el chat antes de abrir al público
   - App Check: agregarlo antes de publicar la app en internet. También limita que alguien suba fotos en exceso
   - Decidir si se exigirá confirmar el correo. Hoy alguien puede registrarse con un correo que no es suyo

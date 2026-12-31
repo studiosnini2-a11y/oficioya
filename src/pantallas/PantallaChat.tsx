@@ -14,6 +14,7 @@ import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
 import { codigoDeError, mensajeDeError } from '../cuentas/errores.ts';
 import { Avatar } from '../fotos/Avatar.tsx';
+import { PanelAvance } from '../ofertas/PanelAvance.tsx';
 import { useServicios } from '../servicios/contexto.ts';
 
 export function PantallaChat() {
@@ -79,9 +80,10 @@ function Conversacion({ chat, uid }: { chat: Chat; uid: string }) {
           {!cierre && (
             <div className="flex gap-2">
               <VerPublicacion trabajoId={chat.jobId} titulo={chat.titulo} />
-              {soyTrabajador && <BotonRetirar chat={chat} />}
+              {soyTrabajador && chat.postulacion === 'APPLIED' && <BotonRetirar chat={chat} />}
             </div>
           )}
+          {!cierre && <PanelAvance chat={chat} uid={uid} />}
         </section>
         <Mensajes chat={chat} uid={uid} />
         {cierre ? (

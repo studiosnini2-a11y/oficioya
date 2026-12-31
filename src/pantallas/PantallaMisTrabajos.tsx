@@ -8,6 +8,7 @@ import { EnlaceBoton } from '../componentes/EnlaceBoton.tsx';
 import { PideCuenta } from '../componentes/PideCuenta.tsx';
 import { useAvisoDeNavegacion } from '../componentes/useAvisoDeNavegacion.ts';
 import { useSesion } from '../cuentas/contexto.ts';
+import { NOMBRE_ESTADO } from '../publicaciones/estados.ts';
 import { ListaPublicaciones } from '../publicaciones/ListaPublicaciones.tsx';
 import { TarjetaTrabajo } from '../publicaciones/TarjetaTrabajo.tsx';
 import type { Trabajo } from '../publicaciones/tipos.ts';
@@ -60,32 +61,10 @@ function MisTrabajos({ uid }: { uid: string }) {
             <TarjetaTrabajo
               trabajo={trabajo}
               etiquetas={[
-                abierto ? 'Publicado' : 'Cancelado',
+                NOMBRE_ESTADO[trabajo.status],
                 ...(vencido ? ['Fecha pasada: ya no se muestra'] : []),
               ]}
-              acciones={
-                abierto && (
-                  <div className="flex flex-1 flex-col gap-2">
-                    <VerPostulantes trabajo={trabajo} />
-                    <div className="flex gap-2">
-                      <EnlaceBoton
-                        variante="secundario"
-                        to={`/contratar/trabajos/${trabajo.id}/editar`}
-                        aria-label={`Editar ${trabajo.titulo}`}
-                      >
-                        Editar
-                      </EnlaceBoton>
-                      <Boton
-                        variante="secundario"
-                        aria-label={`Cancelar ${trabajo.titulo}`}
-                        onClick={() => setPorCancelar(trabajo)}
-                      >
-                        Cancelar
-                      </Boton>
-                    </div>
-                  </div>
-                )
-              }
+              acciones={<Acciones trabajo={trabajo} alCancelar={() => setPorCancelar(trabajo)} />}
             />
           );
         }}
@@ -93,7 +72,11 @@ function MisTrabajos({ uid }: { uid: string }) {
       {porCancelar && (
         <Confirmacion
           titulo="¿Cancelar este trabajo?"
-          detalle={`"${porCancelar.titulo}" dejará de verse en Ofertas. Avisaremos a quienes postularon y sus chats se cerrarán. No se puede deshacer.`}
+          detalle={
+            porCancelar.status === 'DIRECT_OFFER'
+              ? `Avisaremos a la persona que ibas a contratar para "${porCancelar.titulo}" y el chat se cerrará. No se puede deshacer.`
+              : `"${porCancelar.titulo}" dejará de verse en Ofertas. Avisaremos a quienes postularon y sus chats se cerrarán. No se puede deshacer.`
+          }
           textoConfirmar="Sí, cancelar trabajo"
           accion={() => publicaciones.cancelarTrabajo(porCancelar.id)}
           alTerminar={() => {
@@ -104,6 +87,48 @@ function MisTrabajos({ uid }: { uid: string }) {
           alCerrar={() => setPorCancelar(null)}
         />
       )}
+    </>
+  );
+}
+
+interface PropsAcciones {
+  trabajo: Trabajo;
+  alCancelar: () => void;
+}
+
+function Acciones({ trabajo, alCancelar }: PropsAcciones) {
+  const { id, titulo, status, workerId } = trabajo;
+  const abrirChat = workerId && (
+    <EnlaceBoton to={`/chats/${id}_${workerId}`} aria-label={`Abrir chat de ${titulo}`}>
+      Abrir chat
+    </EnlaceBoton>
+  );
+  const cancelar = (
+    <Boton variante="secundario" aria-label={`Cancelar ${titulo}`} onClick={alCancelar}>
+      Cancelar
+    </Boton>
+  );
+  if (status === 'OPEN') {
+    return (
+      <div className="flex flex-1 flex-col gap-2">
+        <VerPostulantes trabajo={trabajo} />
+        <div className="flex gap-2">
+          <EnlaceBoton
+            variante="secundario"
+            to={`/contratar/trabajos/${id}/editar`}
+            aria-label={`Editar ${titulo}`}
+          >
+            Editar
+          </EnlaceBoton>
+          {cancelar}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <>
+      {abrirChat}
+      {status === 'DIRECT_OFFER' && cancelar}
     </>
   );
 }

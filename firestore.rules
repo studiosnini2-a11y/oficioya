@@ -83,7 +83,8 @@ service cloud.firestore {
     }
 
     // Trabajos. Al publicar, el estado solo puede ser OPEN; después lo cambia
-    // únicamente el servidor. Nadie los borra: se cancelan.
+    // únicamente el servidor, que también crea las contrataciones directas
+    // (DIRECT_OFFER). Nadie los borra: se cancelan.
     match /jobs/{id} {
       function esParte() {
         return request.auth != null
@@ -144,15 +145,17 @@ service cloud.firestore {
     }
 
     // Un chat por trabajo y trabajador, con ID "trabajo_trabajador". Lo crea el
-    // servidor al postular. Solo sus dos participantes lo ven.
+    // servidor al postular o contratar directo, y solo él cambia la oferta. Solo sus dos participantes lo ven.
     match /chats/{chatId} {
       function participa(chat) {
         return request.auth != null && request.auth.uid in chat.participantes;
       }
 
-      // Con la postulación retirada o el trabajo cancelado, solo se puede leer.
+      // Si la persona se retiró o eligieron a otra, o si el trabajo se canceló,
+      // solo se puede leer.
       function estaAbierto(chat) {
-        return chat.postulacion == 'APPLIED' && chat.trabajoEstado != 'CANCELLED';
+        return chat.postulacion in ['APPLIED', 'INVITED', 'ACCEPTED']
+          && chat.trabajoEstado != 'CANCELLED';
       }
 
       function refMensaje(id) {

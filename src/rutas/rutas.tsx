@@ -5,6 +5,7 @@ import { PantallaBuscar } from '../pantallas/PantallaBuscar.tsx';
 import { PantallaChat } from '../pantallas/PantallaChat.tsx';
 import { PantallaChats } from '../pantallas/PantallaChats.tsx';
 import { PantallaCompletarPerfil } from '../pantallas/PantallaCompletarPerfil.tsx';
+import { PantallaContratar } from '../pantallas/PantallaContratar.tsx';
 import { PantallaDatos } from '../pantallas/PantallaDatos.tsx';
 import { PantallaEditarOficio } from '../pantallas/PantallaEditarOficio.tsx';
 import { PantallaEditarTrabajo } from '../pantallas/PantallaEditarTrabajo.tsx';
@@ -79,6 +80,7 @@ export const rutas: RouteObject[] = [
         element: <RequiereCuenta />,
         children: [
           { path: '/chats/:id', element: <PantallaChat /> },
+          { path: '/contratar/directo/:oficioId', element: <PantallaContratar /> },
           { path: '/contratar/trabajos/nuevo', element: <PantallaEditarTrabajo key="nuevo" /> },
           { path: '/contratar/trabajos/:id/editar', element: <PantallaEditarTrabajo key="editar" /> },
           { path: '/trabajar/oficio/nuevo', element: <PantallaEditarOficio key="nuevo" /> },

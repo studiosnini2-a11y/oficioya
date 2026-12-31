@@ -188,7 +188,7 @@ describe('conversación', () => {
   ])('con "%s" se lee pero no se escribe', async (motivo, cambio) => {
     conAna('/chats/x', unChat({ ...CHAT, ...cambio }));
     expect(await screen.findByText(new RegExp(motivo))).toBeVisible();
-    expect(screen.getByText(MENSAJE.texto)).toBeVisible();
+    expect(await screen.findByText(MENSAJE.texto)).toBeVisible();
     expect(screen.queryByLabelText('Mensaje')).not.toBeInTheDocument();
   });
 

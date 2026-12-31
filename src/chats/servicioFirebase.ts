@@ -40,7 +40,18 @@ const documentoChat = z.object({
   workerFoto: z.string().nullable(),
   titulo: z.string(),
   trabajoEstado: z.string(),
-  postulacion: z.enum(['APPLIED', 'WITHDRAWN']),
+  postulacion: z.enum(['APPLIED', 'INVITED', 'ACCEPTED', 'WITHDRAWN', 'NOT_SELECTED']),
+  // Los chats de la etapa 3 no traen estos dos campos.
+  oferta: z
+    .object({
+      id: z.string(),
+      monto: z.number(),
+      fecha,
+      estado: z.enum(['SENT', 'ACCEPTED', 'REJECTED']),
+    })
+    .nullable()
+    .default(null),
+  realizadoPor: z.array(z.string()).default([]),
   ultimo: z.object({ autorId: z.string(), texto: z.string(), conFoto: z.boolean() }),
   ultimoEn: fecha,
   noLeidos: z.record(z.string(), z.number()),

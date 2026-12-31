@@ -15,6 +15,9 @@ interface Props<T> {
   /** null al publicar por primera vez. */
   inicial: (DatosPublicacion & { fotos: string[] }) | null;
   comunaSugerida: string;
+  /** El oficio ya está decidido: se muestra, pero no se elige. */
+  categoriaFija?: string;
+  textoEnviar?: string;
   textos: {
     ejemploTitulo: string;
     ayudaDescripcion: string;
@@ -26,11 +29,12 @@ interface Props<T> {
   /** Campos propios de un tipo de publicación. */
   extra?: (errores: ErroresCampos) => ReactNode;
   guardar: (datos: T, fotos: FotoPorGuardar[]) => Promise<void>;
-  alGuardar: () => void;
+  alGuardar?: () => void;
 }
 
 export function FormularioPublicacion<T>(props: Props<T>) {
-  const { esquema, inicial, comunaSugerida, textos, fotos, extra, guardar, alGuardar } = props;
+  const { esquema, inicial, comunaSugerida, categoriaFija, textos, fotos, extra } = props;
+  const { textoEnviar = inicial ? 'Guardar cambios' : 'Publicar', guardar, alGuardar } = props;
   const { enviando, error, enviar } = useEnvio();
   const [errores, setErrores] = useState<ErroresCampos>({});
   const [elegidas, setElegidas] = useState<FotoElegida[]>(
@@ -54,7 +58,7 @@ export function FormularioPublicacion<T>(props: Props<T>) {
         elegidas.map(({ foto }) => foto),
       ),
     );
-    if (listo) alGuardar();
+    if (listo) alGuardar?.();
   }
 
   return (
@@ -71,13 +75,20 @@ export function FormularioPublicacion<T>(props: Props<T>) {
         defaultValue={inicial?.titulo}
         maxLength={80}
       />
-      <CampoLista
-        nombre="categoria"
-        etiqueta="Oficio"
-        opciones={CATEGORIAS}
-        error={errores.categoria}
-        defaultValue={inicial?.categoria ?? ''}
-      />
+      {categoriaFija ? (
+        <p>
+          <span className="font-medium">Oficio:</span> {categoriaFija}
+          <input type="hidden" name="categoria" value={categoriaFija} />
+        </p>
+      ) : (
+        <CampoLista
+          nombre="categoria"
+          etiqueta="Oficio"
+          opciones={CATEGORIAS}
+          error={errores.categoria}
+          defaultValue={inicial?.categoria ?? ''}
+        />
+      )}
       <CampoLista
         nombre="comuna"
         etiqueta="Comuna"
@@ -113,7 +124,7 @@ export function FormularioPublicacion<T>(props: Props<T>) {
       />
       {error && <Aviso tipo="error">{error}</Aviso>}
       <Boton type="submit" disabled={enviando}>
-        {enviando ? 'Guardando…' : inicial ? 'Guardar cambios' : 'Publicar'}
+        {enviando ? 'Guardando…' : textoEnviar}
       </Boton>
     </form>
   );

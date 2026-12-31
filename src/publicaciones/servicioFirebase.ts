@@ -38,7 +38,12 @@ const comunes = {
 const documentoTrabajo = z.object({
   ...comunes,
   clientId: z.string(),
-  status: z.enum(['OPEN', 'CANCELLED']),
+  status: z.enum(['OPEN', 'DIRECT_OFFER', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']),
+  workerId: z.string().nullable().default(null),
+  acuerdo: z
+    .object({ monto: z.number(), fecha: z.instanceof(Timestamp).transform((f) => f.toDate()) })
+    .nullable()
+    .default(null),
   fecha: z
     .instanceof(Timestamp)
     .nullable()
@@ -53,11 +58,23 @@ const documentoOficio = z.object({
 
 type Coleccion = 'jobs' | 'services';
 
+/** Con estas respuestas es seguro que el servidor no guardó nada. */
+const RECHAZOS = new Set([
+  'permission-denied',
+  'functions/failed-precondition',
+  'functions/invalid-argument',
+  'functions/unauthenticated',
+]);
+
 export function crearServicioPublicaciones(
   { db, functions }: Pick<ServiciosFirebase, 'db' | 'functions'>,
   almacen: AlmacenFotos,
 ): ServicioPublicaciones {
   const cancelar = httpsCallable<{ trabajoId: string }, { ok: true }>(functions, 'cancelarTrabajo', {
+    timeout: 20_000,
+  });
+
+  const contratar = httpsCallable<object, { chatId: string }>(functions, 'contratarDirecto', {
     timeout: 20_000,
   });
 
@@ -156,7 +173,7 @@ export function crearServicioPublicaciones(
     } catch (error) {
       // Solo si es seguro que no se guardó. Ante una duda, por ejemplo un corte
       // de internet, borrar podría dejar una publicación sin sus fotos.
-      if (codigoDeError(error) === 'permission-denied') await deshacer();
+      if (RECHAZOS.has(codigoDeError(error))) await deshacer();
       throw error;
     }
   }
@@ -181,6 +198,29 @@ export function crearServicioPublicaciones(
       ),
     async cancelarTrabajo(id) {
       await cancelar({ trabajoId: id });
+    },
+    async contratarDirecto(uid, trabajoId, oficioId, datos, fotos) {
+      const { titulo, descripcion, comuna, monto, fecha } = datos;
+      const { ids, deshacer } = await subirFotos(
+        carpetaTrabajo({ clientId: uid, id: trabajoId }),
+        fotos,
+      );
+      try {
+        const { data } = await contratar({
+          trabajoId,
+          oficioId,
+          titulo,
+          descripcion,
+          comuna,
+          monto,
+          fecha: fecha.getTime(),
+          fotos: ids,
+        });
+        return data.chatId;
+      } catch (error) {
+        if (RECHAZOS.has(codigoDeError(error))) await deshacer();
+        throw error;
+      }
     },
 
     buscarOficios: (filtro) => pedirPagina('services', documentoOficio, condicionesDeFiltro(filtro)),

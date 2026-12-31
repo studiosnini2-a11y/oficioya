@@ -12,6 +12,7 @@ const contenido = new Uint8Array([1, 2, 3]);
 const ABIERTO = 'trabajos/ana/trabajoAbierto000001';
 const EN_CURSO = 'trabajos/ana/trabajoEnCurso000001';
 const CANCELADO = 'trabajos/ana/trabajoCancelado0001';
+const DIRECTO = 'trabajos/ana/trabajoDirecto000001';
 const OFICIO = 'oficios/beto/oficioDeBeto00000001';
 /** Beto intenta colgarse del trabajo de Ana desde su propia carpeta. */
 const AJENO = 'trabajos/beto/trabajoAbierto000001';
@@ -29,6 +30,11 @@ beforeAll(async () => {
     const trabajo = { clientId: 'ana', fotos: [FOTO] };
     await setDoc(doc(db, 'jobs/trabajoAbierto000001'), { ...trabajo, status: 'OPEN' });
     await setDoc(doc(db, 'jobs/trabajoCancelado0001'), { ...trabajo, status: 'CANCELLED' });
+    await setDoc(doc(db, 'jobs/trabajoDirecto000001'), {
+      ...trabajo,
+      status: 'DIRECT_OFFER',
+      workerId: 'beto',
+    });
     await setDoc(doc(db, 'jobs/trabajoEnCurso000001'), {
       ...trabajo,
       status: 'IN_PROGRESS',
@@ -42,7 +48,7 @@ beforeAll(async () => {
       participantes: ['ana', 'dani'],
       postulacion: 'WITHDRAWN',
     });
-    const rutas = [ABIERTO, EN_CURSO, CANCELADO, OFICIO, AJENO].flatMap((carpeta) => [
+    const rutas = [ABIERTO, EN_CURSO, CANCELADO, DIRECTO, OFICIO, AJENO].flatMap((carpeta) => [
       `${carpeta}/${FOTO}`,
       `${carpeta}/${SIN_PUBLICAR}`,
     ]);
@@ -67,11 +73,14 @@ describe('ver fotos', () => {
     await assertSucceeds(leer(visita(), `${OFICIO}/${FOTO}`));
   });
 
-  it('las de un trabajo en curso, solo sus partes', async () => {
-    await assertSucceeds(leer(como('ana'), `${EN_CURSO}/${FOTO}`));
-    await assertSucceeds(leer(como('beto'), `${EN_CURSO}/${FOTO}`));
-    await assertFails(leer(como('carla'), `${EN_CURSO}/${FOTO}`));
-    await assertFails(leer(visita(), `${EN_CURSO}/${FOTO}`));
+  it.each([
+    ['un trabajo en curso', EN_CURSO],
+    ['una contratación directa', DIRECTO],
+  ])('las de %s, solo sus partes', async (_caso, carpeta) => {
+    await assertSucceeds(leer(como('ana'), `${carpeta}/${FOTO}`));
+    await assertSucceeds(leer(como('beto'), `${carpeta}/${FOTO}`));
+    await assertFails(leer(como('carla'), `${carpeta}/${FOTO}`));
+    await assertFails(leer(visita(), `${carpeta}/${FOTO}`));
   });
 
   it('las de un trabajo cancelado, solo su dueña', async () => {

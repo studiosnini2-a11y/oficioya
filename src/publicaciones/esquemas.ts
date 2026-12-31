@@ -32,6 +32,22 @@ const monto = z
       .max(MONTO_MAXIMO, `El máximo es ${formatoPesos(MONTO_MAXIMO)}.`),
   );
 
+const UN_ANIO = 366 * 86_400_000;
+
+/** Se repite en functions/src/ofertas.ts. */
+const fechaAcordada = z.string().transform((valor, contexto) => {
+  const rechazar = (message: string) => {
+    contexto.addIssue({ code: 'custom', message });
+    return z.NEVER;
+  };
+  if (valor === '') return rechazar('Elige la fecha y hora acordada.');
+  const fecha = new Date(valor);
+  const falta = fecha.getTime() - Date.now();
+  if (!(falta > 0)) return rechazar('Elige una fecha y hora que no haya pasado.');
+  if (falta > UN_ANIO) return rechazar('Elige una fecha dentro de un año.');
+  return fecha;
+});
+
 /** Hora local del celular o computador. Vacío es "a convenir". */
 const fechaFutura = z.string().transform((valor, contexto) => {
   if (valor === '') return null;
@@ -53,3 +69,7 @@ export const esquemaOficio = z.object({
 });
 
 export const esquemaTrabajo = esquemaOficio.extend({ fecha: fechaFutura });
+
+export const esquemaOferta = z.object({ monto, fecha: fechaAcordada });
+
+export const esquemaContratacion = esquemaOficio.extend({ fecha: fechaAcordada });

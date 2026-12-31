@@ -7,8 +7,8 @@ import { PideCuenta } from '../componentes/PideCuenta.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
 
 const DETALLE_VACIO: Record<Rol, string> = {
-  empleador: 'Se abre uno cuando un trabajador postula a lo que publicaste.',
-  trabajador: 'Se abre uno cuando postulas a una oferta.',
+  empleador: 'Se abre uno cuando un trabajador postula a lo que publicaste o cuando contratas directo.',
+  trabajador: 'Se abre uno cuando postulas a una oferta o te contratan directo.',
 };
 
 export function PantallaChats({ rol }: { rol: Rol }) {

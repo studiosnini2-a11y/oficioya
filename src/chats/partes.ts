@@ -36,5 +36,6 @@ export const sinLeer = (chat: Chat, uid: string) => chat.noLeidos[uid] ?? 0;
 export function motivoCierre(chat: Chat): string | null {
   if (chat.trabajoEstado === 'CANCELLED') return 'Trabajo cancelado';
   if (chat.postulacion === 'WITHDRAWN') return 'Postulación retirada';
+  if (chat.postulacion === 'NOT_SELECTED') return 'Trabajo asignado a otra persona';
   return null;
 }
