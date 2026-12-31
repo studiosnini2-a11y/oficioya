@@ -16,7 +16,6 @@ const COLECCIONES = [
   'chats',
   'chats/chat1/messages',
   'payments',
-  'reviews',
   'disputes',
   'identity',
   'coleccion-desconocida',

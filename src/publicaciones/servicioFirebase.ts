@@ -38,7 +38,7 @@ const comunes = {
 const documentoTrabajo = z.object({
   ...comunes,
   clientId: z.string(),
-  status: z.enum(['OPEN', 'DIRECT_OFFER', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']),
+  status: z.enum(['OPEN', 'DIRECT_OFFER', 'IN_PROGRESS', 'DISPUTED', 'COMPLETED', 'CANCELLED']),
   workerId: z.string().nullable().default(null),
   acuerdo: z
     .object({ monto: z.number(), fecha: z.instanceof(Timestamp).transform((f) => f.toDate()) })

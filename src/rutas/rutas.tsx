@@ -17,9 +17,13 @@ import { PantallaNoEncontrada } from '../pantallas/PantallaNoEncontrada.tsx';
 import { PantallaOfertas } from '../pantallas/PantallaOfertas.tsx';
 import { PantallaPendiente } from '../pantallas/PantallaPendiente.tsx';
 import { PantallaPerfil } from '../pantallas/PantallaPerfil.tsx';
+import { PantallaPersona } from '../pantallas/PantallaPersona.tsx';
 import { PantallaPostulaciones } from '../pantallas/PantallaPostulaciones.tsx';
+import { PantallaReclamo } from '../pantallas/PantallaReclamo.tsx';
+import { PantallaReclamos } from '../pantallas/PantallaReclamos.tsx';
 import { PantallaRecuperar } from '../pantallas/PantallaRecuperar.tsx';
 import { MisOficios } from '../publicaciones/MisOficios.tsx';
+import { SoloAdministracion } from '../reclamos/SoloAdministracion.tsx';
 import { GuardiaSesion, RequiereCuenta } from './GuardiaSesion.tsx';
 import { PESTANAS_CONTRATAR, PESTANAS_TRABAJAR } from './pestanas.ts';
 
@@ -80,6 +84,14 @@ export const rutas: RouteObject[] = [
         element: <RequiereCuenta />,
         children: [
           { path: '/chats/:id', element: <PantallaChat /> },
+          { path: '/personas/:uid', element: <PantallaPersona /> },
+          {
+            element: <SoloAdministracion />,
+            children: [
+              { path: '/administracion/reclamos', element: <PantallaReclamos /> },
+              { path: '/administracion/reclamos/:id', element: <PantallaReclamo /> },
+            ],
+          },
           { path: '/contratar/directo/:oficioId', element: <PantallaContratar /> },
           { path: '/contratar/trabajos/nuevo', element: <PantallaEditarTrabajo key="nuevo" /> },
           { path: '/contratar/trabajos/:id/editar', element: <PantallaEditarTrabajo key="editar" /> },

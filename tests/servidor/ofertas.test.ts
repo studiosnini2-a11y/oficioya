@@ -229,7 +229,7 @@ describe('marcarRealizado', () => {
     expect(await leer(`chats/${chatDeBeto}`)).toMatchObject({
       trabajoEstado: 'COMPLETED',
       realizadoPor: [beto.uid, ana.uid],
-      ultimo: { texto: 'Ambos marcaron el trabajo como realizado.' },
+      ultimo: { texto: 'Ambos marcaron el trabajo como realizado. Ya se pueden calificar.' },
     });
   });
 

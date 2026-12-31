@@ -14,7 +14,7 @@ export function BotonRealizado({ chat }: { chat: Chat }) {
       {preguntando && (
         <Confirmacion
           titulo="¿El trabajo ya se hizo?"
-          detalle={`Confirma solo si "${chat.titulo}" está terminado. No se puede deshacer.`}
+          detalle={`Confirma solo si "${chat.titulo}" está terminado y conforme. No se puede deshacer y, cuando ambos lo marquen, ya no se podrá reclamar.`}
           textoConfirmar="Sí, está realizado"
           variante="principal"
           accion={() => ofertas.marcarRealizado(chat.jobId)}

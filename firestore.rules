@@ -8,6 +8,17 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    // Quienes administran. La lista se escribe solo desde la consola de Firebase
+    // (en los emuladores, con `npm run administrador`): la app no puede cambiarla.
+    function esAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow get: if esDuenio(uid);
+    }
+
     function esTexto(valor, minimo, maximo) {
       return valor is string
         && valor == valor.trim()
@@ -16,8 +27,8 @@ service cloud.firestore {
     }
 
     // Perfil visible para personas con sesión. Se pide de a uno (get): nadie
-    // puede descargar la lista completa. El promedio y la verificación los
-    // escribirá solo el servidor, por eso aquí no se aceptan otros campos.
+    // puede descargar la lista completa. El promedio (calificaciones) y la
+    // verificación los escribe solo el servidor, por eso aquí no se aceptan otros campos.
     match /users/{uid} {
       function camposValidos() {
         let datos = request.resource.data;
@@ -97,7 +108,9 @@ service cloud.firestore {
         return fecha == null || (fecha is timestamp && fecha > request.time);
       }
 
-      allow get: if resource == null || resource.data.status == 'OPEN' || esParte();
+      // La administración ve el trabajo solo mientras tiene un reclamo abierto.
+      allow get: if resource == null || resource.data.status == 'OPEN' || esParte()
+        || (resource.data.status == 'DISPUTED' && esAdmin());
       allow list: if request.query.limit <= 50
         && (resource.data.status == 'OPEN' || esParte());
       allow create: if idValido(id)
@@ -151,6 +164,12 @@ service cloud.firestore {
         return request.auth != null && request.auth.uid in chat.participantes;
       }
 
+      // La administración puede leer, pero no escribir, el chat de las dos partes
+      // mientras el reclamo está abierto. No ve los de otras postulaciones.
+      function revisaReclamo(chat) {
+        return chat.trabajoEstado == 'DISPUTED' && chat.postulacion == 'ACCEPTED' && esAdmin();
+      }
+
       // Si la persona se retiró o eligieron a otra, o si el trabajo se canceló,
       // solo se puede leer.
       function estaAbierto(chat) {
@@ -197,7 +216,8 @@ service cloud.firestore {
           && request.resource.data.noLeidos[request.auth.uid] == 0;
       }
 
-      allow read: if participa(resource.data);
+      allow get: if participa(resource.data) || revisaReclamo(resource.data);
+      allow list: if participa(resource.data);
       allow update: if participa(resource.data) && (marcaLeido() || registraMensaje());
 
       // Los mensajes no se editan ni se borran. Los avisos los escribe el servidor.
@@ -217,13 +237,26 @@ service cloud.firestore {
             && datos.creadoEn == request.time;
         }
 
-        allow read: if participa(chatActual());
+        allow read: if participa(chatActual()) || revisaReclamo(chatActual());
         allow create: if idValido(id)
           && participa(chatActual())
           && estaAbierto(chatActual())
           && mensajeValido()
           && getAfter(/databases/$(database)/documents/chats/$(chatId)).data.ultimo.id == id;
       }
+    }
+
+    // Calificaciones: públicas. Las escribe solo el servidor, una por persona y trabajo.
+    match /reviews/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+    }
+
+    // Reclamos: los ven las dos partes y la administración. Los escribe solo el servidor.
+    match /disputes/{id} {
+      allow get: if request.auth != null
+        && (request.auth.uid in resource.data.participantes || esAdmin());
+      allow list: if request.query.limit <= 50 && esAdmin();
     }
 
     match /{document=**} {

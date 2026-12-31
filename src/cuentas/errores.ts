@@ -31,6 +31,7 @@ const MENSAJES: Record<string, string> = {
   'functions/internal': SIN_RESPUESTA,
   'functions/unavailable': SIN_RESPUESTA,
   'functions/deadline-exceeded': SIN_RESPUESTA,
+  'functions/permission-denied': 'No tienes permiso para hacer esto.',
   'permission-denied': 'No tienes permiso para guardar o ver estos datos.',
 };
 

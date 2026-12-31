@@ -1,4 +1,5 @@
 import { useParams } from 'react-router';
+import { EnlacePersona } from '../calificaciones/EnlacePersona.tsx';
 import { BotonRetirar } from '../chats/BotonRetirar.tsx';
 import { Mensajes } from '../chats/Mensajes.tsx';
 import { motivoCierre, NOMBRE_ROL, otraPersona, rolEn } from '../chats/partes.ts';
@@ -15,6 +16,7 @@ import { useSesion } from '../cuentas/contexto.ts';
 import { codigoDeError, mensajeDeError } from '../cuentas/errores.ts';
 import { Avatar } from '../fotos/Avatar.tsx';
 import { PanelAvance } from '../ofertas/PanelAvance.tsx';
+import { BotonProblema } from '../reclamos/BotonProblema.tsx';
 import { useServicios } from '../servicios/contexto.ts';
 
 export function PantallaChat() {
@@ -54,6 +56,11 @@ function Conversacion({ chat, uid }: { chat: Chat; uid: string }) {
   const persona = otraPersona(chat, uid);
   const soyTrabajador = rolEn(chat, uid) === 'trabajador';
   const cierre = motivoCierre(chat);
+  // La otra persona canceló un trabajo ya aceptado.
+  const puedeReclamar =
+    chat.trabajoEstado === 'CANCELLED' &&
+    chat.canceladoPor === persona.uid &&
+    !chat.conReclamo;
   const lista = soyTrabajador ? '/trabajar/chats' : '/contratar/chats';
   return (
     <Pagina fija>
@@ -71,7 +78,9 @@ function Conversacion({ chat, uid }: { chat: Chat; uid: string }) {
               className="size-11 bg-marca text-sm text-white"
             />
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-lg font-bold">{persona.nombre}</h1>
+              <h1 className="truncate text-lg font-bold">
+                <EnlacePersona uid={persona.uid}>{persona.nombre}</EnlacePersona>
+              </h1>
               <p className="truncate text-sm text-suave">
                 {NOMBRE_ROL[persona.rol]} · {chat.titulo}
               </p>
@@ -84,6 +93,14 @@ function Conversacion({ chat, uid }: { chat: Chat; uid: string }) {
             </div>
           )}
           {!cierre && <PanelAvance chat={chat} uid={uid} />}
+          {puedeReclamar && (
+            <BotonProblema
+              chat={chat}
+              uid={uid}
+              texto="No estoy de acuerdo: abrir reclamo"
+              puedeCancelar={false}
+            />
+          )}
         </section>
         <Mensajes chat={chat} uid={uid} />
         {cierre ? (

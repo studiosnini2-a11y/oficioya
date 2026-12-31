@@ -18,6 +18,9 @@ const OFICIO = 'oficios/beto/oficioDeBeto00000001';
 const AJENO = 'trabajos/beto/trabajoAbierto000001';
 
 const CHAT = 'chats/trabajoAbierto000001_beto';
+/** Con un reclamo abierto entre Ana y Beto. Eva administra. */
+const EN_RECLAMO = 'trabajos/ana/trabajoReclamo000001';
+const CHAT_EN_RECLAMO = 'chats/trabajoReclamo000001_beto';
 const CHAT_CERRADO = 'chats/trabajoAbierto000001_dani';
 
 let entorno: RulesTestEnvironment;
@@ -41,6 +44,17 @@ beforeAll(async () => {
       workerId: 'beto',
     });
     await setDoc(doc(db, 'services/oficioDeBeto00000001'), { workerId: 'beto', fotos: [FOTO] });
+    await setDoc(doc(db, 'admins/eva'), {});
+    await setDoc(doc(db, 'jobs/trabajoReclamo000001'), {
+      ...trabajo,
+      status: 'DISPUTED',
+      workerId: 'beto',
+    });
+    await setDoc(doc(db, CHAT_EN_RECLAMO), {
+      trabajoEstado: 'DISPUTED',
+      postulacion: 'ACCEPTED',
+      participantes: ['ana', 'beto'],
+    });
     const abierto = { trabajoEstado: 'OPEN', postulacion: 'APPLIED' };
     await setDoc(doc(db, CHAT), { ...abierto, participantes: ['ana', 'beto'] });
     await setDoc(doc(db, CHAT_CERRADO), {
@@ -48,11 +62,11 @@ beforeAll(async () => {
       participantes: ['ana', 'dani'],
       postulacion: 'WITHDRAWN',
     });
-    const rutas = [ABIERTO, EN_CURSO, CANCELADO, DIRECTO, OFICIO, AJENO].flatMap((carpeta) => [
+    const rutas = [ABIERTO, EN_CURSO, EN_RECLAMO, CANCELADO, DIRECTO, OFICIO, AJENO].flatMap((carpeta) => [
       `${carpeta}/${FOTO}`,
       `${carpeta}/${SIN_PUBLICAR}`,
     ]);
-    for (const ruta of [...rutas, `perfiles/ana/${FOTO}`, `${CHAT}/beto/${FOTO}`]) {
+    for (const ruta of [...rutas, `perfiles/ana/${FOTO}`, `${CHAT}/beto/${FOTO}`, `${CHAT_EN_RECLAMO}/beto/${FOTO}`]) {
       await uploadBytes(ref(admin.storage(), ruta), contenido, JPEG);
     }
   });
@@ -94,6 +108,16 @@ describe('ver fotos', () => {
 
   it('nadie muestra fotos en el trabajo de otra persona', async () => {
     await assertFails(leer(como('carla'), `${AJENO}/${FOTO}`));
+  });
+
+  it('la administración ve las de un reclamo abierto, y ninguna otra privada', async () => {
+    await assertSucceeds(leer(como('eva'), `${EN_RECLAMO}/${FOTO}`));
+    await assertSucceeds(leer(como('eva'), `${CHAT_EN_RECLAMO}/beto/${FOTO}`));
+    await assertFails(leer(como('eva'), `${EN_CURSO}/${FOTO}`));
+    await assertFails(leer(como('eva'), `${CHAT}/beto/${FOTO}`));
+    await assertFails(leer(como('carla'), `${EN_RECLAMO}/${FOTO}`));
+    await assertFails(leer(como('carla'), `${CHAT_EN_RECLAMO}/beto/${FOTO}`));
+    await assertFails(subir(como('eva'), `${CHAT_EN_RECLAMO}/eva/fotoNueva00000000001`));
   });
 
   it('la de perfil pide sesión', async () => {

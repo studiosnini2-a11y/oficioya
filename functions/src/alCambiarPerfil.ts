@@ -3,7 +3,7 @@ import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { borrarFotosQuitadas } from './fotos.ts';
 import { actualizarCopias } from './lotes.ts';
 
-/** El nombre y la foto se copian en publicaciones y chats; aquí se mantienen al día. */
+/** El nombre y la foto se copian en publicaciones, chats y calificaciones; aquí se mantienen al día. */
 export const alCambiarPerfil = onDocumentWritten('users/{uid}', async ({ data, params }) => {
   const antes = data?.before.data();
   const despues = data?.after.data();
@@ -32,6 +32,7 @@ export const alCambiarPerfil = onDocumentWritten('users/{uid}', async ({ data, p
       workerFoto: foto,
     })),
     cambioNombre && copiar('jobs', 'clientId', ({ nombre }) => ({ nombre })),
+    cambioNombre && copiar('reviews', 'autorId', ({ nombre }) => ({ autorNombre: nombre })),
   ]);
   if (cambioFoto) await borrarFotosQuitadas(`perfiles/${uid}`, antes.foto, despues.foto);
 });

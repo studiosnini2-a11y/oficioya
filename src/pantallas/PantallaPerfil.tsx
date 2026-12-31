@@ -1,10 +1,12 @@
-import { LogIn, Settings, ShieldCheck, User, UserPlus, Wrench } from 'lucide-react';
+import { LogIn, Scale, Settings, ShieldCheck, Star, User, UserPlus, Wrench } from 'lucide-react';
 import { Link } from 'react-router';
 import { BotonCerrarSesion } from '../componentes/BotonCerrarSesion.tsx';
 import { FilaMenu } from '../componentes/FilaMenu.tsx';
 import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
 import { Avatar } from '../fotos/Avatar.tsx';
+import { usePublicacion } from '../publicaciones/usePublicacion.ts';
+import { useServicios } from '../servicios/contexto.ts';
 
 const LISTA =
   'mt-4 divide-y divide-borde overflow-hidden rounded-xl border border-borde bg-white';
@@ -33,6 +35,12 @@ export function PantallaPerfil() {
           </div>
           <ul className={LISTA}>
             <FilaMenu a="/perfil/datos" icono={User} etiqueta="Datos personales" />
+            <FilaMenu
+              a={`/personas/${activa.usuario.uid}`}
+              desde="/perfil"
+              icono={Star}
+              etiqueta="Mis calificaciones"
+            />
             <FilaMenu a="/perfil/oficios" icono={Wrench} etiqueta="Mis oficios" />
             <FilaMenu
               a="/perfil/identidad"
@@ -40,6 +48,7 @@ export function PantallaPerfil() {
               etiqueta="Verificación de identidad"
             />
             <FilaMenu a="/perfil/configuracion" icono={Settings} etiqueta="Configuración" />
+            <FilaAdministracion uid={activa.usuario.uid} />
           </ul>
         </>
       ) : (
@@ -59,5 +68,19 @@ export function PantallaPerfil() {
       </Link>
       {activa && <BotonCerrarSesion />}
     </PaginaSimple>
+  );
+}
+
+/** Solo aparece para quien administra. Si no se pudo saber, no se muestra. */
+function FilaAdministracion({ uid }: { uid: string }) {
+  const { reclamos } = useServicios();
+  const lectura = usePublicacion(uid, reclamos.esAdministracion);
+  if (lectura.tipo !== 'lista' || !lectura.valor) return null;
+  return (
+    <FilaMenu
+      a="/administracion/reclamos"
+      icono={Scale}
+      etiqueta="Administración: reclamos"
+    />
   );
 }

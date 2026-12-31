@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { EnlacePersona } from '../calificaciones/EnlacePersona.tsx';
 import { carpetaTrabajo } from '../fotos/rutas.ts';
 import { formatoFecha, formatoPesos } from './formato.ts';
 import { Tarjeta } from './Tarjeta.tsx';
@@ -27,7 +28,12 @@ export function TarjetaTrabajo(props: Props) {
         <>
           <p>
             {trabajo.comuna}
-            {mostrarAutor && ` · Publicado por ${trabajo.nombre}`}
+            {mostrarAutor && (
+              <>
+                {' '}
+                · Publicado por <EnlacePersona uid={trabajo.clientId}>{trabajo.nombre}</EnlacePersona>
+              </>
+            )}
           </p>
           <p>
             {trabajo.acuerdo ? 'Fecha acordada' : 'Fecha'}: {fecha ? formatoFecha(fecha) : 'a convenir'}

@@ -6,21 +6,27 @@ import { GaleriaFotos } from '../fotos/GaleriaFotos.tsx';
 import { carpetaChat } from '../fotos/rutas.ts';
 import { formatoMomento } from '../publicaciones/formato.ts';
 import { useServicios } from '../servicios/contexto.ts';
-import { otraPersona } from './partes.ts';
 import type { Chat, Mensaje } from './tipos.ts';
 import { useEscucha } from './useEscucha.ts';
 import { useMarcarLeido } from './useMarcarLeido.ts';
 
 const POR_PAGINA = 30;
 
-export function Mensajes({ chat, uid }: { chat: Chat; uid: string }) {
+interface Props {
+  chat: Chat;
+  uid: string;
+  /** Lo revisa la administración: no marca como leído y muestra quién escribió. */
+  soloMirar?: boolean;
+}
+
+export function Mensajes({ chat, uid, soloMirar = false }: Props) {
   const { chats } = useServicios();
   const [limite, setLimite] = useState(POR_PAGINA);
   const { estado, reintentar } = useEscucha<Mensaje[]>(chat.id, limite, (oyente) =>
     chats.escucharMensajes(chat.id, limite, oyente),
   );
   const mensajes = estado.tipo === 'lista' ? estado.datos : [];
-  useMarcarLeido(chat, uid, estado.tipo === 'lista');
+  useMarcarLeido(chat, uid, estado.tipo === 'lista' && !soloMirar);
 
   // Al enviar, vuelve al final aunque se estuviera leyendo algo antiguo.
   const marco = useRef<HTMLDivElement>(null);
@@ -56,7 +62,13 @@ export function Mensajes({ chat, uid }: { chat: Chat; uid: string }) {
         )}
         <ol aria-live="polite" className="flex flex-col gap-3">
           {mensajes.map((mensaje) => (
-            <Globo key={mensaje.id} mensaje={mensaje} chat={chat} uid={uid} />
+            <Globo
+              key={mensaje.id}
+              mensaje={mensaje}
+              chat={chat}
+              uid={uid}
+              mostrarAutor={soloMirar}
+            />
           ))}
         </ol>
       </div>
@@ -64,7 +76,14 @@ export function Mensajes({ chat, uid }: { chat: Chat; uid: string }) {
   );
 }
 
-function Globo({ mensaje, chat, uid }: { mensaje: Mensaje; chat: Chat; uid: string }) {
+interface PropsGlobo {
+  mensaje: Mensaje;
+  chat: Chat;
+  uid: string;
+  mostrarAutor: boolean;
+}
+
+function Globo({ mensaje, chat, uid, mostrarAutor }: PropsGlobo) {
   const { autorId, tipo, texto, foto, creadoEn } = mensaje;
   const momento = <time dateTime={creadoEn.toISOString()}>{formatoMomento(creadoEn)}</time>;
   if (tipo === 'aviso') {
@@ -76,13 +95,16 @@ function Globo({ mensaje, chat, uid }: { mensaje: Mensaje; chat: Chat; uid: stri
     );
   }
   const esPropio = autorId === uid;
+  const autor = autorId === chat.clientId ? chat.clientNombre : chat.workerNombre;
   return (
     <li
       className={`flex max-w-[85%] flex-col gap-2 rounded-xl px-3 py-2 ${
         esPropio ? 'self-end bg-marca text-white' : 'self-start border border-borde bg-white'
       }`}
     >
-      <span className="sr-only">{esPropio ? 'Tú' : otraPersona(chat, uid).nombre}:</span>
+      <span className={mostrarAutor ? 'text-sm font-semibold' : 'sr-only'}>
+        {esPropio ? 'Tú' : autor}:
+      </span>
       {foto && (
         <GaleriaFotos
           carpeta={carpetaChat({ chatId: chat.id, autorId })}

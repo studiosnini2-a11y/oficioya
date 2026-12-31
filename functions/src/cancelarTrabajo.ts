@@ -5,7 +5,7 @@ import { leerPeticion } from './peticion.ts';
 
 /**
  * Cancela un trabajo publicado o una contratación directa. Solo su dueño y
- * solo si nadie lo ha tomado. A las otras personas les avisa alCambiarPublicacion.ts.
+ * solo si nadie lo ha tomado; si ya lo tomaron, va cancelarEnCurso.ts. A las otras personas les avisa alCambiarPublicacion.ts.
  */
 export const cancelarTrabajo = onCall(async (peticion) => {
   const { uid, trabajoId } = leerPeticion(peticion);

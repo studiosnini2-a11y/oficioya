@@ -24,15 +24,22 @@ Con el celular y el computador en el mismo wifi, usa el mismo comando y abre en 
 
 ## Usarla con el proyecto `oficioya-dev`
 
-`npm.cmd run dev:celular` conecta con `oficioya-dev` y necesita el archivo `.env.desarrollo` (ver Entornos). Las fotos, postular, chatear, enviar ofertas, contratar y cancelar un trabajo no funcionan ahí mientras el proyecto no tenga el plan Blaze. Lo demás de las etapas 2 a 4 necesita antes `npm.cmd run publicar:reglas`.
+`npm.cmd run dev:celular` conecta con `oficioya-dev` y necesita el archivo `.env.desarrollo` (ver Entornos). Las fotos, postular, chatear, enviar ofertas, contratar, calificar, reclamar y cancelar un trabajo no funcionan ahí mientras el proyecto no tenga el plan Blaze. Lo demás de las etapas 2 a 5 necesita antes `npm.cmd run publicar:reglas`.
 
 Para usar Google desde el celular, agrega la dirección de `Network` sin `http://` ni `:5173` (por ejemplo `192.168.1.20`) en Firebase: **Authentication > Configuración > Dominios autorizados**.
+
+## Administrar reclamos
+
+El panel aparece en **Mi cuenta** solo para quien tiene permiso. Para probarlo, deja `npm.cmd run probar` abierto y, en otra ventana de PowerShell, ejecuta `npm.cmd run administrador correo@example.com` con el correo de una cuenta ya creada. Ese comando solo funciona con los datos simulados.
+
+En un proyecto real, el permiso se da en la consola de Firebase: en Firestore, colección `admins`, crea un documento cuyo ID sea el UID de la persona. Para quitarlo, borra ese documento.
 
 ## Comandos
 
 | Comando | Qué hace |
 |---|---|
 | `npm.cmd run probar` | Abre la app con todo simulado, en el computador y el celular. Necesita Java 25 o superior |
+| `npm.cmd run administrador correo@example.com` | Con `probar` abierto en otra ventana, permite a esa cuenta de prueba resolver reclamos |
 | `npm.cmd run dev:celular` | Abre la app con `oficioya-dev`, en el computador y el celular |
 | `npm.cmd run dev` | Abre la app en modo local. Necesita los emuladores abiertos en otra ventana |
 | `npm.cmd run emuladores` | Inicia los emuladores de Firebase (panel en http://localhost:4000). Necesita Java 25 o superior |
