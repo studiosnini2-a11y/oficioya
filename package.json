@@ -1,0 +1,56 @@
+{
+  "name": "oficioya",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:celular": "vite --host",
+    "emuladores": "firebase emulators:start --project demo-oficioya",
+    "build": "tsc -b && vite build --mode development",
+    "build:desarrollo": "tsc -b && vite build --mode desarrollo",
+    "build:produccion": "tsc -b && vite build --mode produccion",
+    "preview": "vite preview",
+    "tipos": "tsc -b",
+    "lint": "eslint .",
+    "test": "vitest run --project app",
+    "test:reglas": "firebase emulators:exec --only firestore,storage --project demo-oficioya \"vitest run --project reglas\"",
+    "test:e2e": "playwright test",
+    "revisar": "npm run lint && npm run build && npm test && npm run test:reglas"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.1",
+    "firebase": "^13.5.1",
+    "lucide-react": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "~1.63.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "firebase-tools": "^16.0.1",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,158 @@
+# OficioYa: guía del proyecto
+
+Documento de referencia. El archivo .tsx original es el **prototipo**: sirve para ver pantallas, textos y flujo, no como base de código.
+
+## 1. Qué es
+
+App chilena que conecta a personas que necesitan un trabajo (empleadores) con trabajadores de oficios (gasfitería, electricidad, jardinería, pintura, aseo, carpintería, cerrajería, mudanzas). Una misma cuenta puede usar ambos modos. OficioYa cobra 10% de comisión.
+
+## 2. Flujo principal
+
+1. El empleador publica un trabajo (título, categoría, comuna, presupuesto, fecha, fotos), o contrata directo a un trabajador publicado.
+2. El trabajador postula y se abre un chat entre ambos.
+3. El empleador envía una oferta formal en el chat.
+4. El trabajador la acepta o la rechaza.
+5. Se hace el trabajo y ambos lo marcan como realizado.
+6. El empleador paga o libera el pago. Un reclamo abierto lo detiene.
+7. Ambos se califican de 1 a 5 estrellas.
+
+### Estados del trabajo
+
+`OPEN` -> `IN_PROGRESS` -> `PENDING_RELEASE` -> `COMPLETED`
+
+Además: `CANCELLED` (nuevo) y `DISPUTED` (nuevo, reemplaza al campo `disputed`).
+
+Una contratación directa parte como `DIRECT_OFFER` (nuevo), visible solo para las dos partes.
+
+## 3. Funciones que se conservan
+
+- Registro con correo y con Google; modo invitado de solo lectura
+- Inicio con "Modo trabajar" y "Modo contratar"
+- Búsqueda y filtro por oficio y comuna
+- Publicar trabajos con fecha y hasta 3 fotos
+- Publicar oficios, con portafolio de hasta 6 fotos
+- Chat con fotos, no leídos, y vista por persona o por trabajo
+- "Ver publicación" en ventana emergente y fotos ampliables
+- Verificación de identidad: RUT, carnet por ambos lados y selfie
+- Reclamos, calificaciones, perfil, billetera y aviso de trabajos nuevos
+- Diseño: azul #16307A, verde #047857, fondo #F1F4F9, letra Figtree, pensado primero para celular
+
+## 4. Problemas del prototipo
+
+### Críticos
+
+| # | Problema | Efecto | Solución |
+|---|---|---|---|
+| 1 | Hay 59 nombres usados y nunca definidos (`toastMsg`, `showToast`, `userProfileData`, `searchQuery`, `jobTitle`, `reviewContext`, `readPhotos`, etc.) | La app se cae al entrar, después del login | Rehacer por componentes, con TypeScript estricto |
+| 2 | En el chat, `isEmployerInChat` es verdadero para ambos cuando ya se envió una oferta | Al trabajador le aparecen botones del empleador, incluso el de liberar pago | Definir el rol solo comparando `clientId` y `workerId` con el usuario |
+| 3 | El pago es simulado: solo cambia `escrowPaid` a verdadero desde el navegador | No se mueve dinero y el estado se podría falsificar | Pasarela real, confirmada por el servidor |
+| 4 | La app descarga las colecciones completas de `chats` y `jobs` y filtra en pantalla | Si las reglas lo permiten, cualquiera lee chats ajenos; si no, la consulta falla. También sube el costo | Consultas por participante y reglas de seguridad |
+| 5 | Las calificaciones nunca se guardan en la base de datos | Se pierden al recargar | Colección `reviews`, promedio calculado en el servidor |
+| 6 | Sin conexión a Firebase Auth, el login deja entrar con cualquier correo y clave | Sesiones falsas | Mostrar un error y no dejar entrar |
+
+### Importantes
+
+| # | Problema | Solución |
+|---|---|---|
+| 7 | "Postulado · Abrir chat" vuelve a intentar postular: avisa "Ya postulaste" y no abre el chat | Que abra el chat existente |
+| 8 | La contratación directa queda `OPEN` y aparece como oferta pública para otros trabajadores; además, el empleador no puede eliminarla | Estado `DIRECT_OFFER` y opción de cancelar |
+| 9 | Con varios postulantes se usa el primer chat del trabajo, que puede ser de otra persona. Retirarse también altera en pantalla los chats ajenos y borra al trabajador asignado | Un chat por par trabajo + trabajador, con ID fijo |
+| 10 | Los mensajes van en una lista dentro del documento del chat, con fotos incluidas | Se pisan mensajes simultáneos y se llega al límite de 1 MB de Firestore. Usar subcolección `messages` y fotos en Storage |
+| 11 | Los avisos de pago liberado y de postulación retirada no se guardan como mensajes; "leído" tampoco se guarda al abrir un chat | Guardarlos |
+| 12 | Postular y marcar realizado reescriben el trabajo completo | Transacciones o funciones de servidor que cambien solo lo necesario |
+| 13 | Se reconoce a personas por su nombre cuando falta el ID, y el perfil de la contraparte se busca por nombre | Usar siempre el ID (los homónimos se confunden) |
+| 14 | Los errores al guardar solo van a la consola y la pantalla muestra éxito | Mostrar éxito únicamente si se guardó |
+| 15 | Los interruptores de Configuración no tienen botón para guardar | Guardar al cambiarlos |
+| 16 | El bloqueo de pago por reclamo solo existe en pantalla | Validarlo en el servidor |
+| 17 | No hay forma de revisar identidades ni resolver reclamos | Panel de administración |
+| 18 | No se pueden editar ni borrar oficios; no hay "olvidé mi contraseña" | Agregarlos |
+| 19 | Montos inventados por defecto ($25.000, $35.000) y sin validar negativos | Monto obligatorio, entero y con mínimo |
+| 20 | Todo está en un archivo de 7.000 líneas con estilos repetidos | Separar por funciones |
+
+Nota: la `apiKey` web de Firebase no es una contraseña y puede verse en el navegador. Lo que protege los datos son las reglas de seguridad. Conviene restringirla por dominio.
+
+## 5. Arquitectura propuesta
+
+- **Pantallas:** React + TypeScript estricto + Vite, React Router, Tailwind
+- **Backend:** Firebase (Auth, Firestore, Storage, Cloud Functions, App Check)
+- **Validación:** Zod, compartida entre pantalla y servidor
+- **Pruebas:** Vitest, emuladores de Firebase y Playwright para el flujo completo
+- **Entornos:** un proyecto Firebase de desarrollo separado del de producción
+
+Cloud Functions y Storage requieren el plan Blaze de Firebase, de pago por uso. Configurar alertas de presupuesto antes de activarlo. Los emuladores no lo necesitan.
+
+Los datos se guardan en Santiago (`southamerica-west1`). La ubicación no se puede cambiar después de crear la base. En esa región, Cloud Functions solo admite 2nd gen.
+
+| Entorno | Proyecto Firebase | Para qué |
+|---|---|---|
+| `local` | `demo-oficioya` (solo emuladores) | programar y probar con datos ficticios |
+| `desarrollo` | `oficioya-dev` | probar en internet con cuentas de prueba |
+| `produccion` | por crear en la etapa 8 | personas reales |
+
+El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
+
+### Datos
+
+| Colección | Contenido | Quién lee |
+|---|---|---|
+| `users/{uid}` | nombre, comuna, foto, promedio, verificado | usuarios con sesión |
+| `private/{uid}` | teléfono, preferencias | solo el dueño |
+| `services/{id}` | oficios publicados | público |
+| `jobs/{id}` | trabajo, partes, estado, monto | público si está `OPEN`; si no, las partes |
+| `jobs/{id}/proposals/{workerId}` | postulación | empleador y ese trabajador |
+| `chats/{jobId_workerId}` | participantes, último mensaje, no leídos | participantes |
+| `chats/{id}/messages/{id}` | texto, ruta de la foto, tipo, fecha | participantes |
+| `payments/{id}` | monto, comisión, estado, ID de la pasarela | las partes; escribe solo el servidor |
+| `reviews/{jobId_autorId}` | nota de 1 a 5 y comentario | público |
+| `disputes/{id}` | reclamo y resolución | las partes y administración |
+| `identity/{uid}` | RUT y estado | dueño y administración |
+
+### Solo en el servidor
+
+Aceptar oferta, marcar realizado, confirmar o liberar pagos, abrir y resolver reclamos, calificar y aprobar identidades. El navegador nunca escribe `status`, montos pagados, promedios ni `verified`.
+
+## 6. Plan por etapas
+
+Cada etapa termina funcionando y probada antes de pasar a la siguiente.
+
+| Etapa | Contenido | Lista cuando |
+|---|---|---|
+| 0. Base | Proyecto, entornos, emuladores, navegación, diseño | Abre en el celular y compila sin errores |
+| 1. Cuentas | Registro, Google, recuperar clave, perfil | Los datos siguen ahí al recargar |
+| 2. Trabajos y oficios | Publicar, editar, cancelar, buscar, fotos | Otra cuenta los ve y los filtra |
+| 3. Postulación y chat | Postular, retirar, mensajes, fotos, no leídos | Dos cuentas chatean; una tercera no puede leer |
+| 4. Oferta y avance | Oferta, aceptar, rechazar, marcar realizado | Dos trabajadores no pueden tomar el mismo trabajo |
+| 5. Calificaciones y reclamos | Estrellas, promedio, reclamos, panel de administración | La nota persiste y no se puede repetir |
+| 6. Identidad | RUT, documentos, revisión manual | Solo administración ve los documentos |
+| 7. Pagos | Pasarela en modo prueba y luego real | Cada pago cuadra con la pasarela |
+| 8. Lanzamiento | Términos, privacidad, respaldos, monitoreo, piloto | Piloto en una comuna sin errores graves |
+
+**Primera versión útil: etapas 0 a 5, sin pagos dentro de la app.** Las partes acuerdan el pago por fuera y la app no debe decir que retiene dinero. Permite validar la idea antes de asumir lo más complejo.
+
+## 7. Decisiones pendientes
+
+1. **Pagos.** Mercado Pago ofrece en Chile división automática entre vendedor y marketplace. Dividir un pago no equivale a retenerlo hasta terminar el trabajo: hay que confirmar con la pasarela si permite esa retención y revisar con un abogado las implicancias de custodiar dinero ajeno.
+2. **Comisión.** Decidir quién absorbe la tarifa de la pasarela, que es aparte del 10%.
+3. **Datos personales.** Carnet, RUT y selfies exigen cuidado especial. Revisar la Ley 21.719 con un abogado: base legal, plazo de conservación y eliminación. Pedir el consentimiento de foto de perfil separado del de verificación.
+4. **Impuestos.** Consultar con un contador las boletas de los trabajadores y la factura por comisión.
+5. **Electricidad y gas.** Definir si se exigirá certificación SEC para esos trabajos.
+6. **Comunas.** El prototipo incluye solo 8. Definir dónde parte el piloto.
+
+## 8. Registro de avance
+
+Actualizar al final de cada chat.
+
+- **Etapa actual:** 0 (base), falta que Nini la abra en su celular
+- **Terminado:**
+  - Proyecto con React, TypeScript estricto, Vite, Tailwind y React Router
+  - Diseño del prototipo y navegación para celular: inicio, modo trabajar, modo contratar y perfil. Las secciones dicen "Estamos construyendo esta parte", sin datos inventados
+  - Entornos separados: la app no inicia ni compila si falta configuración o si un entorno apunta al proyecto de otro
+  - Emuladores de Auth, Firestore y Storage
+  - Reglas de Firestore y Storage cerradas por completo, con pruebas
+- **Decisiones tomadas:**
+  - Partir de cero, con los datos en Santiago (`southamerica-west1`)
+  - La billetera no aparece hasta la etapa 7, y los textos no hablan de cobrar ni liberar pagos, porque la primera versión no maneja dinero
+  - Se necesitan Node 24.12 o superior y, para los emuladores, Java 25 o superior
+- **Próximo paso:** etapa 1 (cuentas). Requiere activar el acceso con correo y con Google en `oficioya-dev`
+- **Pendiente:** las reglas aún no se publican en `oficioya-dev`; App Check se agrega cuando la app se conecte a ese proyecto
+- **Errores conocidos:** ninguno en la base nueva. Los de la sección 4 son del prototipo y se resuelven en su etapa

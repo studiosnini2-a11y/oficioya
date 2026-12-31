@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+.firebase/
+test-results/
+playwright-report/
+
+# Configuración: solo se suben el ejemplo y la de emuladores (datos ficticios)
+.env*
+!.env.example
+!.env.development
+serviceAccount*.json
+*-firebase-adminsdk-*.json

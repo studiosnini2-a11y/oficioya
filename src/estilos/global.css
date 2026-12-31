@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --color-marca: #16307a;
+  --color-exito: #047857;
+  --color-exito-claro: #dcfce7;
+  --color-fondo: #f1f4f9;
+  --color-panel: #f6f8fc;
+  --color-borde: #d5dcea;
+  --color-texto: #101c3d;
+  --color-suave: #4b5775;
+}
+
+@layer base {
+  body {
+    @apply bg-fondo font-sans text-texto antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-marca;
+  }
+}

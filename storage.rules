@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Todo cerrado por defecto. Cada etapa abre solo la carpeta que necesita,
+// con sus pruebas en tests/reglas.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
