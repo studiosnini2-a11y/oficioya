@@ -157,7 +157,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 4 (oferta y avance), programada; falta que Nini la pruebe
+- **Etapa actual:** 4 (oferta y avance), terminada. Sigue la 5 (calificaciones y reclamos)
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -181,7 +181,7 @@ Actualizar al final de cada chat.
     - Lista de chats por persona o por trabajo, "Ver postulantes" en cada trabajo y "Mis trabajos" del trabajador con sus postulaciones
     - Al cancelar un trabajo, el servidor avisa en sus chats
     - Reglas de `proposals`, `chats`, `messages` y fotos de chat, con pruebas: una tercera persona no puede leer ni escribir
-  - Etapa 4 (oferta y avance), con pruebas automáticas y los emuladores. No está publicada en `oficioya-dev`:
+  - Etapa 4 (oferta y avance), probada por Nini el 31-12-2026 con los emuladores ("funciona bien"). Se le pidió probar la oferta y su aceptación; falta confirmar si también probó marcar realizado y contratar directo, que sí pasan las pruebas automáticas. No está publicada en `oficioya-dev`:
     - Oferta en el chat con monto y fecha acordada, ambos obligatorios. Se puede cambiar mientras no la acepten
     - El trabajador la acepta o la rechaza. Si dos aceptan a la vez, solo una persona se queda con el trabajo; a los demás se les avisa y su chat se cierra
     - Cada parte marca el trabajo como realizado; con las dos, queda realizado
@@ -216,7 +216,7 @@ Actualizar al final de cada chat.
   - A quienes no fueron elegidos no se les dice a quién se asignó
   - Con el trabajo en curso o realizado, el chat sigue abierto para coordinar el pago
   - Un trabajo en curso no se puede cancelar ni deshacer por ahora: se resolverá junto con los reclamos (etapa 5)
-- **Próximo paso:** que Nini pruebe la etapa 4 con dos cuentas; después, etapa 5 (calificaciones y reclamos)
+- **Próximo paso:** etapa 5 (calificaciones y reclamos). Al terminar un trabajo, cada parte califica a la otra de 1 a 5 estrellas, con comentario opcional, y eso se ve en el perfil del trabajador o empleador (pedido de Nini)
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
   - Qué hacer si una parte no llega o no marca realizado: cancelar un trabajo en curso (etapa 5)
