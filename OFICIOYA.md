@@ -194,7 +194,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 6 (identidad), programada; falta que Nini la pruebe. Antes: 5b (aprobación de publicaciones), probada por Nini en Windows el 31-12-2026 ("funciona bien"); falta que pruebe cancelar un trabajo aceptado y resolver un reclamo
+- **Etapa actual:** 6 (identidad), programada; falta que Nini la pruebe. Las etapas 0 a 5b están terminadas
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -225,14 +225,14 @@ Actualizar al final de cada chat.
     - Contratar directo desde Buscar, visible solo para las dos partes, y cancelarlo mientras no lo acepten
     - Acciones según el rol, que sale de comparar `clientId` y `workerId`
     - Reglas con pruebas: nadie cambia ofertas, acuerdos ni estados desde el navegador
-  - Etapa 5 (calificaciones y reclamos), con pruebas automáticas y los emuladores. Nini probó las calificaciones el 31-12-2026; la cancelación y los reclamos los probará junto con su perfil de administración. No está publicada en `oficioya-dev`:
+  - Etapa 5 (calificaciones y reclamos), probada por Nini el 31-12-2026 con los emuladores, incluidos cancelar un trabajo aceptado y resolver un reclamo. No está publicada en `oficioya-dev`:
     - Al terminar el trabajo, cada parte califica a la otra de 1 a 5 estrellas, con comentario opcional, una sola vez
     - Perfil de cada persona con su promedio, sus notas y los comentarios. Se abre desde Ofertas, Buscar, el chat y Mi cuenta
     - Cancelar un trabajo ya aceptado, con motivo, mientras nadie lo haya marcado como realizado
     - Abrir un reclamo, que congela el trabajo. Panel de administración para leer el caso y dejarlo realizado o cancelado, con una explicación para ambos, y elegir quién puede calificar
     - `npm.cmd run administrador correo@example.com`: da el permiso de administración en los emuladores
     - Reglas de `reviews`, `disputes` y `admins`, con pruebas: nadie se da permisos, cambia su promedio ni resuelve reclamos desde el navegador
-  - Aprobación de publicaciones (pedido de Nini, 31-12-2026), con pruebas automáticas y los emuladores. No está publicada en `oficioya-dev`:
+  - Etapa 5b, aprobación de publicaciones (pedido de Nini), probada por Nini el 31-12-2026 con los emuladores, en Windows ("funciona bien"). No está publicada en `oficioya-dev`:
     - Los trabajos y oficios nuevos o editados quedan "En revisión" y no los ve nadie más
     - Panel "Administración: publicaciones": aprobar, rechazar con motivo y dar de baja con motivo. Quien publicó lee el motivo en su lista
     - Si la publicación cambia mientras se revisa, no se aprueba: hay que leer la versión nueva
@@ -289,7 +289,7 @@ Actualizar al final de cada chat.
   - No se aprueba una publicación de alguien sin verificar
   - Con la identidad verificada, el nombre no se cambia: si no, alguien podría verificarse y luego hacerse pasar por otra persona
   - Las fotos pasan por el servidor y no se comparten con una dirección, que podría abrir cualquiera que la tuviera
-- **Próximo paso:** que Nini pruebe la aprobación, la cancelación de un trabajo aceptado, los reclamos y la identidad; después, etapa 7 (pagos) o preparar la etapa 8, según lo que decida
+- **Próximo paso:** que Nini pruebe la identidad; después, etapa 7 (pagos) o preparar la etapa 8, según lo que decida
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
   - Decidir si una calificación debe quedar oculta hasta que la otra persona también califique, para evitar represalias
