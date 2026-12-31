@@ -1,5 +1,6 @@
 import { House, Wrench } from 'lucide-react';
 import { Navigate } from 'react-router';
+import { useChatsSinLeer } from '../chats/contexto.ts';
 import { AvisoInvitado } from '../componentes/AvisoInvitado.tsx';
 import { Encabezado } from '../componentes/Encabezado.tsx';
 import { Pagina } from '../componentes/Pagina.tsx';
@@ -8,6 +9,8 @@ import { useSesion } from '../cuentas/contexto.ts';
 
 export function PantallaInicio() {
   const { estado, eligioMirar } = useSesion();
+  const comoTrabajador = useChatsSinLeer('trabajador');
+  const comoEmpleador = useChatsSinLeer('empleador');
   if (estado.tipo === 'invitado' && !eligioMirar) return <Navigate to="/ingresar" replace />;
 
   return (
@@ -24,6 +27,7 @@ export function PantallaInicio() {
             colorIcono="text-marca"
             titulo="Modo trabajar"
             descripcion="Postula a trabajos y chatea con quien los publica."
+            chatsSinLeer={comoTrabajador}
           />
           <TarjetaModo
             a="/contratar"
@@ -31,6 +35,7 @@ export function PantallaInicio() {
             colorIcono="text-exito"
             titulo="Modo contratar"
             descripcion="Publica trabajos y encuentra a quien los haga."
+            chatsSinLeer={comoEmpleador}
           />
         </div>
       </main>

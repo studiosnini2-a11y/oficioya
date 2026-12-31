@@ -5,8 +5,16 @@ const PESOS = new Intl.NumberFormat('es-CL', {
 });
 const FECHA = new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium', timeStyle: 'short' });
 
+const HORA = new Intl.DateTimeFormat('es-CL', { timeStyle: 'short' });
+
 export const formatoPesos = (monto: number) => PESOS.format(monto);
 export const formatoFecha = (fecha: Date) => FECHA.format(fecha);
+
+/** Solo la hora si fue hoy; si no, también la fecha. */
+export function formatoMomento(fecha: Date): string {
+  const fueHoy = fecha.toDateString() === new Date().toDateString();
+  return fueHoy ? HORA.format(fecha) : formatoFecha(fecha);
+}
 
 /** Fecha y hora local como la pide un campo datetime-local: "2027-01-15T10:30". */
 export function paraCampoFecha(fecha: Date): string {

@@ -24,7 +24,7 @@ Con el celular y el computador en el mismo wifi, usa el mismo comando y abre en 
 
 ## Usarla con el proyecto `oficioya-dev`
 
-`npm.cmd run dev:celular` conecta con `oficioya-dev` y necesita el archivo `.env.desarrollo` (ver Entornos). Las fotos y cancelar un trabajo no funcionan ahí mientras el proyecto no tenga el plan Blaze. Lo demás de la etapa 2 necesita antes `npm.cmd run publicar:reglas`.
+`npm.cmd run dev:celular` conecta con `oficioya-dev` y necesita el archivo `.env.desarrollo` (ver Entornos). Las fotos, postular, chatear y cancelar un trabajo no funcionan ahí mientras el proyecto no tenga el plan Blaze. Lo demás de las etapas 2 y 3 necesita antes `npm.cmd run publicar:reglas`.
 
 Para usar Google desde el celular, agrega la dirección de `Network` sin `http://` ni `:5173` (por ejemplo `192.168.1.20`) en Firebase: **Authentication > Configuración > Dominios autorizados**.
 

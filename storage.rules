@@ -50,6 +50,21 @@ service firebase.storage {
       allow delete: if esDuenio(uid);
     }
 
+    // Fotos de un chat: las ven sus dos participantes. Una vez enviadas no se
+    // borran, porque pueden servir para resolver un reclamo.
+    match /chats/{chatId}/{uid}/{foto} {
+      function chat() {
+        return firestore.get(/databases/(default)/documents/chats/$(chatId)).data;
+      }
+
+      allow get: if request.auth != null && request.auth.uid in chat().participantes;
+      allow create: if esDuenio(uid)
+        && fotoNueva(foto)
+        && uid in chat().participantes
+        && chat().postulacion == 'APPLIED'
+        && chat().trabajoEstado != 'CANCELLED';
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

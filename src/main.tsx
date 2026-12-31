@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+import { crearServicioChats } from './chats/servicioFirebase.ts';
 import { leerEntorno } from './config/entorno.ts';
 import { ProveedorSesion } from './cuentas/ProveedorSesion.tsx';
 import { crearServicioCuentas } from './cuentas/servicioFirebase.ts';
@@ -22,9 +23,10 @@ try {
   const fotos = crearAlmacenFotos(firebase.storage, firebase.db);
   const cuentas = crearServicioCuentas(firebase, fotos);
   const publicaciones = crearServicioPublicaciones(firebase, fotos);
+  const chats = crearServicioChats(firebase, fotos);
   raiz.render(
     <StrictMode>
-      <ContextoServicios value={{ fotos, publicaciones }}>
+      <ContextoServicios value={{ chats, fotos, publicaciones }}>
         <ProveedorSesion servicio={cuentas}>
           <RouterProvider router={createBrowserRouter(rutas)} />
         </ProveedorSesion>

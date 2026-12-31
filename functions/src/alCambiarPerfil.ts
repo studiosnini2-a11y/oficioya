@@ -1,45 +1,37 @@
-import { getFirestore, type Query } from 'firebase-admin/firestore';
+import { getFirestore, type DocumentData } from 'firebase-admin/firestore';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { borrarFotosQuitadas } from './fotos.ts';
+import { actualizarCopias } from './lotes.ts';
 
-const POR_LOTE = 400;
-
-/** Actualiza en una transacción, para no pisar un cambio de perfil más nuevo. */
-async function copiarPerfil(uid: string, consulta: Query, conFoto: boolean) {
-  const db = getFirestore();
-  let ultimo: FirebaseFirestore.QueryDocumentSnapshot | undefined;
-  do {
-    const pagina = consulta.orderBy('__name__').limit(POR_LOTE);
-    ultimo = await db.runTransaction(async (transaccion) => {
-      const perfil = (await transaccion.get(db.doc(`users/${uid}`))).data();
-      if (!perfil) return undefined;
-      const { docs } = await transaccion.get(ultimo ? pagina.startAfter(ultimo) : pagina);
-      for (const { ref } of docs) {
-        transaccion.update(ref, {
-          nombre: perfil.nombre,
-          ...(conFoto && { foto: perfil.foto ?? null }),
-        });
-      }
-      return docs.length === POR_LOTE ? docs.at(-1) : undefined;
-    });
-  } while (ultimo);
-}
-
-/** El nombre y la foto se copian en las publicaciones; aquí se mantienen al día. */
+/** El nombre y la foto se copian en publicaciones y chats; aquí se mantienen al día. */
 export const alCambiarPerfil = onDocumentWritten('users/{uid}', async ({ data, params }) => {
   const antes = data?.before.data();
   const despues = data?.after.data();
   if (!antes || !despues) return;
   const cambioFoto = antes.foto !== despues.foto;
   const cambioNombre = antes.nombre !== despues.nombre;
+  if (!cambioNombre && !cambioFoto) return;
+
   const { uid } = params;
   const db = getFirestore();
+  const copiar = (coleccion: string, campo: string, cambios: (perfil: DocumentData) => object) =>
+    actualizarCopias(
+      db.doc(`users/${uid}`),
+      db.collection(coleccion).where(campo, '==', uid),
+      (transaccion, perfil, { ref }) => transaccion.update(ref, { ...cambios(perfil) }),
+    );
 
-  if (cambioNombre || cambioFoto) {
-    await copiarPerfil(uid, db.collection('services').where('workerId', '==', uid), true);
-  }
-  if (cambioNombre) {
-    await copiarPerfil(uid, db.collection('jobs').where('clientId', '==', uid), false);
-  }
+  await Promise.all([
+    copiar('services', 'workerId', ({ nombre, foto = null }) => ({ nombre, foto })),
+    copiar('chats', 'clientId', ({ nombre, foto = null }) => ({
+      clientNombre: nombre,
+      clientFoto: foto,
+    })),
+    copiar('chats', 'workerId', ({ nombre, foto = null }) => ({
+      workerNombre: nombre,
+      workerFoto: foto,
+    })),
+    cambioNombre && copiar('jobs', 'clientId', ({ nombre }) => ({ nombre })),
+  ]);
   if (cambioFoto) await borrarFotosQuitadas(`perfiles/${uid}`, antes.foto, despues.foto);
 });

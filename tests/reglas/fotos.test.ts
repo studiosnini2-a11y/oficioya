@@ -16,6 +16,9 @@ const OFICIO = 'oficios/beto/oficioDeBeto00000001';
 /** Beto intenta colgarse del trabajo de Ana desde su propia carpeta. */
 const AJENO = 'trabajos/beto/trabajoAbierto000001';
 
+const CHAT = 'chats/trabajoAbierto000001_beto';
+const CHAT_CERRADO = 'chats/trabajoAbierto000001_dani';
+
 let entorno: RulesTestEnvironment;
 
 beforeAll(async () => {
@@ -32,11 +35,18 @@ beforeAll(async () => {
       workerId: 'beto',
     });
     await setDoc(doc(db, 'services/oficioDeBeto00000001'), { workerId: 'beto', fotos: [FOTO] });
+    const abierto = { trabajoEstado: 'OPEN', postulacion: 'APPLIED' };
+    await setDoc(doc(db, CHAT), { ...abierto, participantes: ['ana', 'beto'] });
+    await setDoc(doc(db, CHAT_CERRADO), {
+      ...abierto,
+      participantes: ['ana', 'dani'],
+      postulacion: 'WITHDRAWN',
+    });
     const rutas = [ABIERTO, EN_CURSO, CANCELADO, OFICIO, AJENO].flatMap((carpeta) => [
       `${carpeta}/${FOTO}`,
       `${carpeta}/${SIN_PUBLICAR}`,
     ]);
-    for (const ruta of [...rutas, `perfiles/ana/${FOTO}`]) {
+    for (const ruta of [...rutas, `perfiles/ana/${FOTO}`, `${CHAT}/beto/${FOTO}`]) {
       await uploadBytes(ref(admin.storage(), ruta), contenido, JPEG);
     }
   });
@@ -110,5 +120,30 @@ describe.each([
     await assertFails(subir(como('ana'), ruta, contenido, 'image/svg+xml'));
     await assertFails(subir(como('ana'), ruta, new Uint8Array(2 * 1024 * 1024 + 1)));
     await assertFails(subir(como('ana'), `${carpeta}/nombre-raro.jpg`));
+  });
+});
+
+describe('fotos de un chat', () => {
+  it('las ven solo sus participantes', async () => {
+    const ruta = `${CHAT}/beto/${FOTO}`;
+    await assertSucceeds(leer(como('ana'), ruta));
+    await assertSucceeds(leer(como('beto'), ruta));
+    await assertFails(leer(como('carla'), ruta));
+    await assertFails(leer(visita(), ruta));
+    await assertFails(listAll(ref(como('ana'), `${CHAT}/beto`)));
+  });
+
+  it('cada participante sube en su carpeta y no se borran', async () => {
+    const ruta = `${CHAT}/ana/fotoNueva00000000001`;
+    await assertFails(subir(como('beto'), ruta));
+    await assertFails(subir(como('carla'), `${CHAT}/carla/fotoNueva00000000001`));
+    await assertFails(subir(como('ana'), ruta, contenido, 'text/html'));
+    await assertSucceeds(subir(como('ana'), ruta));
+    await assertFails(subir(como('ana'), ruta));
+    await assertFails(deleteObject(ref(como('ana'), ruta)));
+  });
+
+  it('con el chat cerrado no se suben', async () => {
+    await assertFails(subir(como('ana'), `${CHAT_CERRADO}/ana/fotoNueva00000000001`));
   });
 });

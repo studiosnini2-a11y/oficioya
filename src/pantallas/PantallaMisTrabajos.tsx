@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useMisChats } from '../chats/contexto.ts';
 import { Aviso } from '../componentes/Aviso.tsx';
 import { Boton } from '../componentes/Boton.tsx';
 import { Confirmacion } from '../componentes/Confirmacion.tsx';
@@ -64,22 +65,25 @@ function MisTrabajos({ uid }: { uid: string }) {
               ]}
               acciones={
                 abierto && (
-                  <>
-                    <EnlaceBoton
-                      variante="secundario"
-                      to={`/contratar/trabajos/${trabajo.id}/editar`}
-                      aria-label={`Editar ${trabajo.titulo}`}
-                    >
-                      Editar
-                    </EnlaceBoton>
-                    <Boton
-                      variante="secundario"
-                      aria-label={`Cancelar ${trabajo.titulo}`}
-                      onClick={() => setPorCancelar(trabajo)}
-                    >
-                      Cancelar
-                    </Boton>
-                  </>
+                  <div className="flex flex-1 flex-col gap-2">
+                    <VerPostulantes trabajo={trabajo} />
+                    <div className="flex gap-2">
+                      <EnlaceBoton
+                        variante="secundario"
+                        to={`/contratar/trabajos/${trabajo.id}/editar`}
+                        aria-label={`Editar ${trabajo.titulo}`}
+                      >
+                        Editar
+                      </EnlaceBoton>
+                      <Boton
+                        variante="secundario"
+                        aria-label={`Cancelar ${trabajo.titulo}`}
+                        onClick={() => setPorCancelar(trabajo)}
+                      >
+                        Cancelar
+                      </Boton>
+                    </div>
+                  </div>
                 )
               }
             />
@@ -89,7 +93,7 @@ function MisTrabajos({ uid }: { uid: string }) {
       {porCancelar && (
         <Confirmacion
           titulo="¿Cancelar este trabajo?"
-          detalle={`"${porCancelar.titulo}" dejará de verse en Ofertas. No se puede deshacer.`}
+          detalle={`"${porCancelar.titulo}" dejará de verse en Ofertas. Avisaremos a quienes postularon y sus chats se cerrarán. No se puede deshacer.`}
           textoConfirmar="Sí, cancelar trabajo"
           accion={() => publicaciones.cancelarTrabajo(porCancelar.id)}
           alTerminar={() => {
@@ -101,5 +105,25 @@ function MisTrabajos({ uid }: { uid: string }) {
         />
       )}
     </>
+  );
+}
+
+/** Lleva a los chats de quienes postularon. No aparece si aún no hay. */
+function VerPostulantes({ trabajo }: { trabajo: Trabajo }) {
+  const { estado, hayMas } = useMisChats();
+  if (estado.tipo !== 'lista') return null;
+  const cantidad = estado.datos.filter(
+    ({ jobId, clientId, postulacion }) =>
+      jobId === trabajo.id && clientId === trabajo.clientId && postulacion === 'APPLIED',
+  ).length;
+  if (cantidad === 0) return null;
+  return (
+    <EnlaceBoton
+      to="/contratar/chats?vista=trabajo"
+      aria-label={`Ver postulantes de ${trabajo.titulo}`}
+    >
+      {/* Si faltan chats por cargar, la cuenta podría quedar corta. */}
+      Ver postulantes{!hayMas && ` (${cantidad})`}
+    </EnlaceBoton>
   );
 }

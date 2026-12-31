@@ -109,7 +109,7 @@ El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
 
 ### Solo en el servidor
 
-Aceptar oferta, marcar realizado, confirmar o liberar pagos, abrir y resolver reclamos, calificar y aprobar identidades. El navegador nunca cambia `status`, montos pagados, promedios ni `verified`.
+Postular, retirar la postulación, aceptar oferta, marcar realizado, confirmar o liberar pagos, abrir y resolver reclamos, calificar y aprobar identidades. El navegador nunca cambia `status`, montos pagados, promedios ni `verified`.
 
 Al publicar un trabajo, el navegador lo crea y las reglas solo aceptan `OPEN`. Desde ahí, todo cambio de estado, también cancelar, lo hace el servidor.
 
@@ -120,6 +120,7 @@ Al publicar un trabajo, el navegador lo crea y las reglas solo aceptan `OPEN`. D
 | `perfiles/{uid}/{foto}` | personas con sesión |
 | `trabajos/{uid}/{jobId}/{foto}` | cualquiera si el trabajo está `OPEN`; si no, las partes |
 | `oficios/{uid}/{serviceId}/{foto}` | cualquiera |
+| `chats/{jobId_workerId}/{uid}/{foto}` | los dos participantes; no se borran |
 
 En Firestore se guarda solo el ID de cada foto.
 
@@ -154,7 +155,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 3 (postulación y chat), por empezar
+- **Etapa actual:** 3 (postulación y chat), programada; falta que Nini la pruebe
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -171,6 +172,13 @@ Actualizar al final de cada chat.
     - Servidor (`functions/`): cancelar trabajos, llevar el nombre y la foto nuevos a lo publicado y borrar fotos que ya no se usan
     - Reglas de `jobs`, `services` y Storage, con pruebas. El resto sigue cerrado
     - `npm.cmd run probar`: abre la app con todo simulado en el computador y el celular, sin costo
+  - Etapa 3 (postulación y chat), con pruebas automáticas y los emuladores. No está publicada en `oficioya-dev`:
+    - Postular abre el chat; si ya se postuló, abre el mismo. Nadie puede postular a su propio trabajo
+    - Retirar la postulación, con aviso en el chat, y volver a postular mientras el trabajo siga publicado
+    - Un chat por trabajo y trabajador, al instante, con texto y fotos, "Ver publicación" y no leídos guardados
+    - Lista de chats por persona o por trabajo, "Ver postulantes" en cada trabajo y "Mis trabajos" del trabajador con sus postulaciones
+    - Al cancelar un trabajo, el servidor avisa en sus chats
+    - Reglas de `proposals`, `chats`, `messages` y fotos de chat, con pruebas: una tercera persona no puede leer ni escribir
 - **Decisiones tomadas:**
   - Partir de cero, con los datos en Santiago (`southamerica-west1`)
   - Dejar los cobros para el final (Nini, 31-12-2026): Storage y Cloud Functions se desarrollan y prueban con emuladores, sin activar Blaze. Sin Blaze, las fotos y el servidor no pueden funcionar en internet: habrá que decidirlo antes del piloto
@@ -183,14 +191,19 @@ Actualizar al final de cada chat.
   - Montos entre $5.000 y $10.000.000, en pesos enteros. La tarifa de un oficio se muestra como "Desde"
   - La fecha del trabajo es opcional ("a convenir"). Si ya pasó, el trabajo deja de mostrarse en Ofertas y su dueño ve un aviso para editarlo
   - Los trabajos no se borran, se cancelan. Los oficios sí se borran, con sus fotos
-  - Las publicaciones propias aparecen en Ofertas y Buscar trabajadores con el aviso "Es tu publicación" (pedido de Nini). En la etapa 3, nadie debe poder postular a su propio trabajo
+  - Las publicaciones propias aparecen en Ofertas y Buscar trabajadores con el aviso "Es tu publicación" (pedido de Nini). Nadie puede postular a su propio trabajo
   - La tarjeta ya muestra todo el trabajo: no se agrega otra pantalla de detalle por ahora
   - Un invitado ve el nombre de quien publica, pero no su foto de perfil
   - Cada foto se achica en el celular y se convierte a JPEG, lo que también quita la ubicación guardada en el archivo
-- **Próximo paso:** etapa 3 (postulación y chat), también con emuladores
+  - Con la postulación retirada o el trabajo cancelado, el chat se puede leer, pero no escribir
+  - Cada modo muestra solo los chats de ese rol. El inicio avisa si hay chats sin leer en el otro modo
+  - Los mensajes y las fotos enviadas no se editan ni se borran: pueden servir para resolver un reclamo (etapa 5)
+  - Los mensajes tienen 1.000 caracteres como máximo y una foto cada uno
+- **Próximo paso:** que Nini pruebe la etapa 3 con dos cuentas; después, etapa 4 (oferta y avance)
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
-  - Botones para postular (etapa 3) y contratar directo (etapa 4)
+  - Botón para contratar directo (etapa 4)
+  - Decidir si hará falta bloquear o denunciar a una persona en el chat antes de abrir al público
   - App Check: agregarlo antes de publicar la app en internet. También limita que alguien suba fotos en exceso
   - Decidir si se exigirá confirmar el correo. Hoy alguien puede registrarse con un correo que no es suyo
 - **Errores conocidos:** ninguno en la base nueva. Los de la sección 4 son del prototipo y se resuelven en su etapa
