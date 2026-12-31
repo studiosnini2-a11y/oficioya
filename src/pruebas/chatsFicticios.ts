@@ -16,6 +16,7 @@ export const CHAT: Chat = {
   oferta: null,
   realizadoPor: [],
   calificadoPor: [],
+  puedenCalificar: null,
   canceladoPor: null,
   conReclamo: false,
   ultimo: { autorId: 'beto', texto: '¿Puedo ir mañana?', conFoto: false },

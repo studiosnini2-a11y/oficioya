@@ -13,6 +13,7 @@ const esquema = z.object({
 
 /**
  * Cada parte califica a la otra, una sola vez y solo si el trabajo se realizó.
+ * Si hubo un reclamo, puede hacerlo quien decidió la administración.
  * El promedio se actualiza en la misma transacción, separado por rol.
  */
 export const calificar = onCall(async (peticion) => {
@@ -27,7 +28,14 @@ export const calificar = onCall(async (peticion) => {
     if (!trabajo || (trabajo.clientId !== uid && trabajo.workerId !== uid)) {
       throw new HttpsError('not-found', 'No encontramos ese trabajo.');
     }
-    if (trabajo.status !== 'COMPLETED') {
+    const permitidos: string[] | undefined = trabajo.puedenCalificar;
+    if (permitidos && !permitidos.includes(uid)) {
+      throw new HttpsError(
+        'failed-precondition',
+        'Al resolver el reclamo, la administración decidió que no calificas este trabajo.',
+      );
+    }
+    if (!permitidos && trabajo.status !== 'COMPLETED') {
       throw new HttpsError('failed-precondition', 'Podrás calificar cuando el trabajo esté realizado.');
     }
     const califica = uid === trabajo.clientId ? 'empleador' : 'trabajador';

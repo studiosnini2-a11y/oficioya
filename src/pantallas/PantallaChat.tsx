@@ -1,4 +1,5 @@
 import { useParams } from 'react-router';
+import { Calificar } from '../calificaciones/Calificar.tsx';
 import { EnlacePersona } from '../calificaciones/EnlacePersona.tsx';
 import { BotonRetirar } from '../chats/BotonRetirar.tsx';
 import { Mensajes } from '../chats/Mensajes.tsx';
@@ -97,6 +98,10 @@ function Conversacion({ chat, uid }: { chat: Chat; uid: string }) {
             </div>
           )}
           {!cierre && <PanelAvance chat={chat} uid={uid} />}
+          {/* Un trabajo cancelado se califica solo si lo decidió la administración. */}
+          {chat.trabajoEstado === 'CANCELLED' && chat.puedenCalificar && (
+            <Calificar chat={chat} uid={uid} />
+          )}
           {puedeReclamar && (
             <BotonProblema
               chat={chat}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BotonCalificar } from '../calificaciones/BotonCalificar.tsx';
+import { Calificar } from '../calificaciones/Calificar.tsx';
 import { otraPersona, rolEn } from '../chats/partes.ts';
 import type { Chat } from '../chats/tipos.ts';
 import { formatoFecha, formatoPesos } from '../publicaciones/formato.ts';
@@ -54,11 +54,7 @@ export function PanelAvance({ chat, uid }: { chat: Chat; uid: string }) {
   if (avance === 'realizado') {
     return (
       <Marco titulo="Trabajo realizado" oferta={oferta}>
-        {chat.calificadoPor.includes(uid) ? (
-          <p className="text-sm text-suave wrap-anywhere">Ya calificaste a {nombre}.</p>
-        ) : (
-          <BotonCalificar chat={chat} uid={uid} />
-        )}
+        <Calificar chat={chat} uid={uid} />
       </Marco>
     );
   }

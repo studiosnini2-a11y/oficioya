@@ -7,16 +7,18 @@ import { idFirestore, leerDatos } from './peticion.ts';
 const esquema = z.object({
   trabajoId: idFirestore,
   resultado: z.enum(['COMPLETED', 'CANCELLED']),
+  califican: z.enum(['ambos', 'empleador', 'trabajador', 'ninguno']),
   explicacion: z.string().trim().min(10).max(500),
 });
 
 /**
  * Cierra un reclamo: el trabajo queda realizado o cancelado, y ambas partes
- * reciben la explicación. Solo para quienes están en la colección `admins`,
+ * reciben la explicación. También decide quién puede calificar, aunque el
+ * trabajo quede cancelado: por ejemplo, solo el empleador si nadie llegó. Solo para quienes están en la colección `admins`,
  * y nunca sobre un trabajo propio.
  */
 export const resolverReclamo = onCall(async (peticion) => {
-  const { uid, trabajoId, resultado, explicacion } = leerDatos(peticion, esquema);
+  const { uid, trabajoId, resultado, califican, explicacion } = leerDatos(peticion, esquema);
   const db = getFirestore();
   const refTrabajo = db.doc(`jobs/${trabajoId}`);
   const refReclamo = db.doc(`disputes/${trabajoId}`);
@@ -37,6 +39,7 @@ export const resolverReclamo = onCall(async (peticion) => {
       if (
         resolucion.porId === uid &&
         resolucion.resultado === resultado &&
+        resolucion.califican === califican &&
         resolucion.explicacion === explicacion
       ) {
         return;
@@ -50,25 +53,38 @@ export const resolverReclamo = onCall(async (peticion) => {
 
     const ahora = FieldValue.serverTimestamp();
     const realizado = resultado === 'COMPLETED';
+    const partes = [
+      { rol: 'empleador', id: clientId, nombre: actual.clientNombre },
+      { rol: 'trabajador', id: workerId, nombre: actual.workerNombre },
+    ].filter(({ rol }) => califican === 'ambos' || califican === rol);
+    const puedenCalificar = partes.map(({ id }) => id);
+    const quienes =
+      califican === 'ambos'
+        ? 'Ambos pueden calificar.'
+        : partes[0]
+          ? `Solo ${partes[0].nombre} puede calificar.`
+          : 'Nadie puede calificar.';
     transaccion.update(refReclamo, {
       estado: 'RESOLVED',
-      resolucion: { resultado, explicacion, porId: uid, en: ahora },
+      resolucion: { resultado, califican, explicacion, porId: uid, en: ahora },
     });
     transaccion.update(refTrabajo, {
       status: resultado,
+      puedenCalificar,
       actualizadoEn: ahora,
       ...(realizado ? { completadoEn: ahora } : { canceladoEn: ahora }),
     });
     const aviso = guardarAviso(transaccion, chat, {
       autorId: 'administracion',
       paraId: clientId,
-      texto: `Reclamo resuelto: el trabajo queda ${realizado ? 'realizado' : 'cancelado'}. ${explicacion}`,
+      texto: `Reclamo resuelto: el trabajo queda ${realizado ? 'realizado' : 'cancelado'}. ${explicacion} ${quienes}`,
       sinLeer: actual.noLeidos[clientId] ?? 0,
     });
     transaccion.set(
       chat,
       {
         trabajoEstado: resultado,
+        puedenCalificar,
         ...aviso,
         noLeidos: { ...aviso.noLeidos, [workerId]: (actual.noLeidos[workerId] ?? 0) + 1 },
       },

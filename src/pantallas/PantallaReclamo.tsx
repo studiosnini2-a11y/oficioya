@@ -12,11 +12,16 @@ import { useSesion } from '../cuentas/contexto.ts';
 import { mensajeDeError } from '../cuentas/errores.ts';
 import { formatoFecha, formatoPesos } from '../publicaciones/formato.ts';
 import { usePublicacion } from '../publicaciones/usePublicacion.ts';
-import { ElegirResultado } from '../reclamos/ElegirResultado.tsx';
+import { ElegirOpcion } from '../reclamos/ElegirOpcion.tsx';
 import { esquemaResolucion } from '../reclamos/esquemas.ts';
 import { FormularioProblema } from '../reclamos/FormularioProblema.tsx';
 import type { DatosResolucion, Reclamo } from '../reclamos/tipos.ts';
 import { useServicios } from '../servicios/contexto.ts';
+
+const RESULTADOS = [
+  { valor: 'COMPLETED', texto: 'Realizado', detalle: 'Se hizo el trabajo. El chat sigue abierto.' },
+  { valor: 'CANCELLED', texto: 'Cancelado', detalle: 'No se hizo como se acordó. El chat se cierra.' },
+];
 
 /** Un reclamo visto por la administración: lo acordado, el chat y la decisión. */
 export function PantallaReclamo() {
@@ -53,6 +58,12 @@ function Contenido({ reclamo }: { reclamo: Reclamo }) {
   const { clientId, workerId, acuerdo } = reclamo;
   const nombreDe = (persona: string) =>
     persona === clientId ? reclamo.clientNombre : reclamo.workerNombre;
+  const CALIFICAN = {
+    ambos: 'Ambos',
+    empleador: `Solo ${reclamo.clientNombre} (empleador)`,
+    trabajador: `Solo ${reclamo.workerNombre} (trabajador)`,
+    ninguno: 'Ninguno',
+  };
   const resolucion = recienResuelto ?? reclamo.resolucion;
   const esParte = uid === clientId || uid === workerId;
 
@@ -96,6 +107,7 @@ function Contenido({ reclamo }: { reclamo: Reclamo }) {
             Quedó {resolucion.resultado === 'COMPLETED' ? 'realizado' : 'cancelado'}
           </h2>
           <p className="whitespace-pre-line">{resolucion.explicacion}</p>
+          {resolucion.califican && <p>Pueden calificar: {CALIFICAN[resolucion.califican]}</p>}
         </section>
       ) : (
         <>
@@ -118,7 +130,18 @@ function Contenido({ reclamo }: { reclamo: Reclamo }) {
               >
                 {(errores) => (
                   <>
-                    <ElegirResultado error={errores.resultado} />
+                    <ElegirOpcion
+                      nombre="resultado"
+                      pregunta="¿Cómo queda el trabajo?"
+                      opciones={RESULTADOS}
+                      error={errores.resultado}
+                    />
+                    <ElegirOpcion
+                      nombre="califican"
+                      pregunta="¿Quién puede calificar?"
+                      opciones={Object.entries(CALIFICAN).map(([valor, texto]) => ({ valor, texto }))}
+                      error={errores.califican}
+                    />
                     <CampoTexto
                       nombre="explicacion"
                       etiqueta="Explicación"

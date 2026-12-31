@@ -106,17 +106,25 @@ test('cancelar en curso, reclamar y resolver desde administración', async ({
   await dani.getByRole('button', { name: /Ver publicación/ }).click();
   await expect(dani.getByRole('dialog')).toContainText('Una pieza de doce metros.');
   await dani.getByRole('button', { name: 'Cerrar' }).click();
-  await dani.getByRole('radio', { name: /Realizado/ }).check();
+  await dani.getByRole('radio', { name: /Cancelado/ }).check();
+  await dani.getByRole('radio', { name: 'Solo Beto Pintor (trabajador)' }).check();
   await dani.getByLabel('Explicación').fill('Las fotos muestran la pieza pintada.');
   await dani.getByRole('button', { name: 'Resolver reclamo' }).click();
   await expect(dani.getByRole('status')).toContainText('Reclamo resuelto.');
 
+  await expect(beto.getByRole('button', { name: 'Calificar a Ana Empleadora' })).toBeVisible();
+  await expect(ana.getByText(/decidió que no calificas/)).toBeVisible();
+  await expect(ana.getByRole('button', { name: /Calificar/ })).toHaveCount(0);
   for (const page of [ana, beto]) {
-    await expect(avance(page)).toContainText('Trabajo realizado');
+    await expect(page.getByText('Ya no se puede escribir')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Mensajes' })).toContainText(
       'Las fotos muestran la pieza pintada.',
     );
   }
+  await beto.getByRole('button', { name: 'Calificar a Ana Empleadora' }).click();
+  await beto.locator('label', { has: beto.getByRole('radio', { name: '2 estrellas' }) }).click();
+  await beto.getByRole('button', { name: 'Enviar calificación' }).click();
+  await expect(beto.getByText('Ya calificaste a Ana Empleadora.')).toBeVisible();
   await dani.goto('/administracion/reclamos?ver=resueltos');
   await expect(dani.getByRole('article', { name: `Pintar ${codigo}` })).toBeVisible();
 });

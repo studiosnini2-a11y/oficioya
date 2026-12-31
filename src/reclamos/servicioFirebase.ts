@@ -36,7 +36,11 @@ const documentoReclamo = z.object({
   detalle: z.string(),
   estado: z.enum(['OPEN', 'RESOLVED']),
   resolucion: z
-    .object({ resultado: z.enum(['COMPLETED', 'CANCELLED']), explicacion: z.string() })
+    .object({
+      resultado: z.enum(['COMPLETED', 'CANCELLED']),
+      califican: z.enum(['ambos', 'empleador', 'trabajador', 'ninguno']).nullable().default(null),
+      explicacion: z.string(),
+    })
     .nullable(),
   creadoEn: fecha,
 });
@@ -84,7 +88,7 @@ export function crearServicioReclamos({
       const documento = await getDocFromServer(doc(db, 'disputes', id));
       return documento.exists() ? { ...documentoReclamo.parse(documento.data()), id } : null;
     },
-    resolver: (trabajoId, { resultado, explicacion }) =>
-      resolver({ trabajoId, resultado, explicacion }),
+    resolver: (trabajoId, { resultado, califican, explicacion }) =>
+      resolver({ trabajoId, resultado, califican, explicacion }),
   };
 }

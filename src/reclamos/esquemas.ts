@@ -27,5 +27,8 @@ export const esquemaReclamo = z.object({
 
 export const esquemaResolucion = z.object({
   resultado: z.enum(['COMPLETED', 'CANCELLED'], { error: 'Elige cómo queda el trabajo.' }),
+  califican: z.enum(['ambos', 'empleador', 'trabajador', 'ninguno'], {
+    error: 'Elige quién puede calificar.',
+  }),
   explicacion,
 });

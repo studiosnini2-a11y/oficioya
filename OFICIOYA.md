@@ -40,7 +40,7 @@ Trabajos y oficios usan los mismos estados. Solo `OPEN` es público.
 - Un trabajo con acuerdo no se da de baja, porque ya no es público: se cancela o se reclama.
 - La contratación directa no se revisa, porque nunca es pública, pero solo se puede contratar desde un oficio en `OPEN`.
 
-Un trabajo aceptado se puede cancelar mientras nadie lo marque como realizado. Un reclamo lo deja en `DISPUTED` hasta que la administración decide si queda `COMPLETED` o `CANCELLED`.
+Un trabajo aceptado se puede cancelar mientras nadie lo marque como realizado. Un reclamo lo deja en `DISPUTED` hasta que la administración decide si queda `COMPLETED` o `CANCELLED`, y quién puede calificar: ambos, solo una parte o ninguno.
 
 Mientras la app no maneje pagos, `PENDING_RELEASE` no se usa: cuando ambos marcan realizado, el trabajo pasa de `IN_PROGRESS` a `COMPLETED`.
 
@@ -120,7 +120,7 @@ El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
 | `services/{id}` | oficio y su estado de revisión | público si está `OPEN`; si no, dueño y administración |
 | `jobs/{id}` | trabajo, partes, estado, monto | público si está `OPEN`; si no, las partes. Administración, lo que revisa y los reclamos abiertos |
 | `jobs/{id}/proposals/{workerId}` | postulación | empleador y ese trabajador |
-| `chats/{jobId_workerId}` | participantes, último mensaje, no leídos, última oferta, quién marcó realizado y quién calificó | participantes; administración, solo con un reclamo abierto |
+| `chats/{jobId_workerId}` | participantes, último mensaje, no leídos, última oferta, quién marcó realizado, quién puede calificar tras un reclamo y quién calificó | participantes; administración, solo con un reclamo abierto |
 | `chats/{id}/messages/{id}` | texto, ruta de la foto, tipo, fecha | igual que su chat |
 | `payments/{id}` | monto, comisión, estado, ID de la pasarela | las partes; escribe solo el servidor |
 | `reviews/{jobId_autorId}` | nota de 1 a 5 y comentario | público |
@@ -177,7 +177,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 5b (aprobación de publicaciones), programada; falta que Nini la pruebe
+- **Etapa actual:** 5b (aprobación de publicaciones), probada por Nini en Windows el 31-12-2026 ("funciona bien"); falta que pruebe cancelar un trabajo aceptado y resolver un reclamo
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -212,7 +212,7 @@ Actualizar al final de cada chat.
     - Al terminar el trabajo, cada parte califica a la otra de 1 a 5 estrellas, con comentario opcional, una sola vez
     - Perfil de cada persona con su promedio, sus notas y los comentarios. Se abre desde Ofertas, Buscar, el chat y Mi cuenta
     - Cancelar un trabajo ya aceptado, con motivo, mientras nadie lo haya marcado como realizado
-    - Abrir un reclamo, que congela el trabajo. Panel de administración para leer el caso y dejarlo realizado o cancelado, con una explicación para ambos
+    - Abrir un reclamo, que congela el trabajo. Panel de administración para leer el caso y dejarlo realizado o cancelado, con una explicación para ambos, y elegir quién puede calificar
     - `npm.cmd run administrador correo@example.com`: da el permiso de administración en los emuladores
     - Reglas de `reviews`, `disputes` y `admins`, con pruebas: nadie se da permisos, cambia su promedio ni resuelve reclamos desde el navegador
   - Aprobación de publicaciones (pedido de Nini, 31-12-2026), con pruebas automáticas y los emuladores. No está publicada en `oficioya-dev`:
@@ -248,7 +248,8 @@ Actualizar al final de cada chat.
   - A quienes no fueron elegidos no se les dice a quién se asignó
   - Con el trabajo en curso o realizado, el chat sigue abierto para coordinar el pago
   - Dos promedios por persona, uno como trabajador y otro como empleador, porque una misma cuenta puede usar ambos modos
-  - Una calificación no se edita ni se borra. Solo se califica un trabajo realizado, no uno cancelado
+  - Una calificación no se edita ni se borra. Se califica un trabajo realizado. Uno cancelado, solo si hubo un reclamo y la administración lo permitió
+  - Al resolver un reclamo, la administración elige quién califica: ambos, solo el empleador, solo el trabajador o ninguno (pedido de Nini, 31-12-2026). Por ejemplo, solo el empleador si el trabajador no llegó
   - Las calificaciones son públicas; el perfil pide iniciar sesión
   - Un trabajo en curso lo puede cancelar cualquiera de las dos partes. Si alguien ya lo marcó como realizado, solo queda el reclamo
   - Si una parte cancela y la otra no está de acuerdo, esta puede abrir un reclamo
@@ -260,7 +261,7 @@ Actualizar al final de cada chat.
   - Habrá dos cuentas administradoras (Nini, 31-12-2026). El permiso se da por UID en `admins`, nunca por correo: hoy alguien puede registrarse con un correo ajeno. Los correos no se escriben aquí porque el repositorio es público
   - Una cuenta administradora puede aprobar sus propias publicaciones, pero no resolver un reclamo en que participa
   - La identidad se exigirá antes de publicar, postular o contratar, no al registrarse: cualquiera puede registrarse y mirar (Nini, 31-12-2026)
-- **Próximo paso:** que Nini pruebe la aprobación, la cancelación de un trabajo aceptado y los reclamos con su cuenta de administración; después, etapa 6 (identidad)
+- **Próximo paso:** que Nini pruebe la cancelación de un trabajo aceptado y los reclamos con su cuenta de administración; después, etapa 6 (identidad)
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
   - Decidir si una calificación debe quedar oculta hasta que la otra persona también califique, para evitar represalias
