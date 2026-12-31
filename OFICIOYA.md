@@ -142,10 +142,10 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 1 (cuentas), programada; falta que Nini la pruebe con `oficioya-dev`
+- **Etapa actual:** 2 (trabajos y oficios), por empezar
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
-  - Etapa 1, con pruebas automáticas en los emuladores:
+  - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
     - Registro e ingreso con correo, recuperar contraseña y cerrar sesión
     - Ingreso con Google, que se prueba a mano con una cuenta real
     - Modo invitado: solo mira; las secciones personales piden iniciar sesión
@@ -160,7 +160,7 @@ Actualizar al final de cada chat.
   - La contraseña pide 8 caracteres como mínimo en la app
   - La foto de perfil queda para la etapa 2, porque Storage exige el plan Blaze. Mientras, se ven las iniciales
   - Se usan las 8 comunas del prototipo hasta decidir dónde parte el piloto
-- **Próximo paso:** publicar las reglas en `oficioya-dev` (`npm.cmd run publicar:reglas`), probar con dos cuentas y seguir con la etapa 2
+- **Próximo paso:** etapa 2 (trabajos y oficios). Las fotos necesitan Storage, que exige el plan Blaze: configurar antes las alertas de presupuesto
 - **Pendiente:**
   - App Check: agregarlo antes de publicar la app en internet
   - Decidir si se exigirá confirmar el correo. Hoy alguien puede registrarse con un correo que no es suyo
