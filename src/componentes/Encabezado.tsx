@@ -1,7 +1,7 @@
 import { ArrowLeft, User } from 'lucide-react';
 import { Link } from 'react-router';
 import { useSesion } from '../cuentas/contexto.ts';
-import { Iniciales } from './Iniciales.tsx';
+import { Avatar } from '../fotos/Avatar.tsx';
 
 interface Props {
   /** Sin este dato se muestra la marca OficioYa. */
@@ -31,7 +31,12 @@ export function Encabezado({ volver, mostrarPerfil = true }: Props) {
           className="flex size-11 items-center justify-center rounded-lg focus-visible:outline-white"
         >
           {estado.tipo === 'activa' ? (
-            <Iniciales nombre={estado.perfil.nombre} className="size-9 bg-white text-sm text-marca" />
+            <Avatar
+              uid={estado.usuario.uid}
+              nombre={estado.perfil.nombre}
+              foto={estado.perfil.foto}
+              className="size-9 bg-white text-sm text-marca"
+            />
           ) : (
             <User aria-hidden className="size-5" />
           )}

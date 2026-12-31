@@ -12,8 +12,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { crearEntorno } from './entorno.ts';
 
 const COLECCIONES = [
-  'services',
-  'jobs',
   'jobs/trabajo1/proposals',
   'chats',
   'chats/chat1/messages',

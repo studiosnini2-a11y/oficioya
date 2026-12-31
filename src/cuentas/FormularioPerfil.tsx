@@ -36,7 +36,7 @@ export function FormularioPerfil({ inicial, textoBoton }: Props) {
       <Campo
         nombre="nombre"
         etiqueta="Nombre"
-        ayuda="Lo verán las demás personas con cuenta."
+        ayuda="Se muestra en tu perfil y en lo que publiques."
         error={errores.nombre}
         defaultValue={inicial.nombre}
         autoComplete="name"

@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
 
 interface PropsComunes {
   nombre: string;
@@ -45,6 +45,18 @@ export function Campo({ nombre, etiqueta, ayuda, error, ...resto }: PropsCampo) 
   return (
     <Marco {...comunes}>
       <input className={ESTILO} {...accesibilidad(comunes)} {...resto} />
+    </Marco>
+  );
+}
+
+type PropsTexto = PropsComunes & TextareaHTMLAttributes<HTMLTextAreaElement>;
+
+/** Para textos de varias líneas. */
+export function CampoTexto({ nombre, etiqueta, ayuda, error, ...resto }: PropsTexto) {
+  const comunes = { nombre, etiqueta, ayuda, error };
+  return (
+    <Marco {...comunes}>
+      <textarea className={`${ESTILO} py-2.5`} rows={4} {...accesibilidad(comunes)} {...resto} />
     </Marco>
   );
 }

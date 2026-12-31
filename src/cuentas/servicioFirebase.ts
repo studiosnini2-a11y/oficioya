@@ -10,16 +10,22 @@ import {
 import { doc, getDocFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { z } from 'zod';
 import type { ServiciosFirebase } from '../firebase/cliente.ts';
+import { carpetaPerfil } from '../fotos/rutas.ts';
+import type { AlmacenFotos } from '../fotos/servicioFotos.ts';
 import { codigoDeError } from './errores.ts';
 import type { ServicioCuentas } from './tipos.ts';
 
-const documentoPublico = z.object({ nombre: z.string(), comuna: z.string() });
+const documentoPublico = z.object({
+  nombre: z.string(),
+  comuna: z.string(),
+  foto: z.string().nullable().default(null),
+});
 const documentoPrivado = z.object({ telefono: z.string().nullable() });
 
-export function crearServicioCuentas({
-  auth,
-  db,
-}: Pick<ServiciosFirebase, 'auth' | 'db'>): ServicioCuentas {
+export function crearServicioCuentas(
+  { auth, db }: Pick<ServiciosFirebase, 'auth' | 'db'>,
+  almacen: AlmacenFotos,
+): ServicioCuentas {
   const refPublica = (uid: string) => doc(db, 'users', uid);
   const refPrivada = (uid: string) => doc(db, 'private', uid);
 
@@ -92,6 +98,15 @@ export function crearServicioCuentas({
         }
         transaccion.set(refPrivada(uid), { telefono, actualizadoEn }, { merge: true });
       });
+    },
+
+    // La foto anterior la borra el servidor (functions/src/alCambiarPerfil.ts).
+    async guardarFoto(uid, archivo) {
+      const foto = archivo && (await almacen.subir(carpetaPerfil(uid), archivo));
+      await runTransaction(db, async (transaccion) => {
+        transaccion.update(refPublica(uid), { foto, actualizadoEn: serverTimestamp() });
+      });
+      return foto;
     },
   };
 }

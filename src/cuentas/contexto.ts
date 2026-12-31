@@ -1,5 +1,5 @@
 import { createContext, use } from 'react';
-import type { EstadoSesion, Perfil, ServicioCuentas } from './tipos.ts';
+import type { DatosPerfil, EstadoSesion, ServicioCuentas } from './tipos.ts';
 
 export interface Sesion {
   estado: EstadoSesion;
@@ -7,7 +7,9 @@ export interface Sesion {
   eligioMirar: boolean;
   mirarComoInvitado: () => void;
   reintentar: () => void;
-  guardarPerfil: (perfil: Perfil) => Promise<void>;
+  guardarPerfil: (datos: DatosPerfil) => Promise<void>;
+  /** Con null quita la foto. */
+  cambiarFoto: (foto: Blob | null) => Promise<void>;
   cerrarSesion: () => Promise<void>;
   acceso: Pick<
     ServicioCuentas,

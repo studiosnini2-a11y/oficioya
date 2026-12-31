@@ -1,5 +1,7 @@
 const SIN_CONEXION = 'No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.';
 
+const SIN_RESPUESTA = 'El servidor no respondió. Revisa tu internet e inténtalo de nuevo.';
+
 const MENSAJES: Record<string, string> = {
   'auth/invalid-credential': 'El correo o la contraseña no coinciden.',
   'auth/wrong-password': 'El correo o la contraseña no coinciden.',
@@ -20,6 +22,16 @@ const MENSAJES: Record<string, string> = {
     'Google no está autorizado en esta dirección. Entra con tu correo y contraseña.',
   'auth/network-request-failed': SIN_CONEXION,
   unavailable: SIN_CONEXION,
+  'storage/retry-limit-exceeded': SIN_CONEXION,
+  'storage/unauthorized': 'No se pudo guardar la foto. Prueba con otra.',
+  'storage/unknown': 'No se pudo guardar la foto. Inténtalo de nuevo.',
+  'foto/ilegible': 'No pudimos abrir una de las fotos. Prueba con otra.',
+  'functions/unauthenticated': 'Inicia sesión de nuevo para hacer esto.',
+  'functions/not-found': 'No encontramos ese trabajo.',
+  'functions/failed-precondition': 'Este trabajo ya no se puede cancelar.',
+  'functions/internal': SIN_RESPUESTA,
+  'functions/unavailable': SIN_RESPUESTA,
+  'functions/deadline-exceeded': SIN_RESPUESTA,
   'permission-denied': 'No tienes permiso para guardar o ver estos datos.',
 };
 

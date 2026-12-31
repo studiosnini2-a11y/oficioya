@@ -1,15 +1,21 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { MarcoModo } from '../componentes/MarcoModo.tsx';
 import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
+import { PantallaBuscar } from '../pantallas/PantallaBuscar.tsx';
 import { PantallaCompletarPerfil } from '../pantallas/PantallaCompletarPerfil.tsx';
 import { PantallaDatos } from '../pantallas/PantallaDatos.tsx';
+import { PantallaEditarOficio } from '../pantallas/PantallaEditarOficio.tsx';
+import { PantallaEditarTrabajo } from '../pantallas/PantallaEditarTrabajo.tsx';
 import { PantallaError } from '../pantallas/PantallaError.tsx';
 import { PantallaIngresar } from '../pantallas/PantallaIngresar.tsx';
 import { PantallaInicio } from '../pantallas/PantallaInicio.tsx';
+import { PantallaMisTrabajos } from '../pantallas/PantallaMisTrabajos.tsx';
 import { PantallaNoEncontrada } from '../pantallas/PantallaNoEncontrada.tsx';
+import { PantallaOfertas } from '../pantallas/PantallaOfertas.tsx';
 import { PantallaPendiente } from '../pantallas/PantallaPendiente.tsx';
 import { PantallaPerfil } from '../pantallas/PantallaPerfil.tsx';
 import { PantallaRecuperar } from '../pantallas/PantallaRecuperar.tsx';
+import { MisOficios } from '../publicaciones/MisOficios.tsx';
 import { GuardiaSesion, RequiereCuenta } from './GuardiaSesion.tsx';
 import { PESTANAS_CONTRATAR, PESTANAS_TRABAJAR } from './pestanas.ts';
 
@@ -26,12 +32,7 @@ export const rutas: RouteObject[] = [
           { index: true, element: <Navigate to="ofertas" replace /> },
           {
             path: 'ofertas',
-            element: (
-              <PantallaPendiente
-                titulo="Ofertas"
-                descripcion="Aquí podrás buscar trabajos publicados y filtrarlos por oficio y comuna."
-              />
-            ),
+            element: <PantallaOfertas />,
           },
           {
             path: 'trabajos',
@@ -44,12 +45,7 @@ export const rutas: RouteObject[] = [
           },
           {
             path: 'oficio',
-            element: (
-              <PantallaPendiente
-                titulo="Mi oficio"
-                descripcion="Aquí podrás publicar tu oficio y mostrar fotos de tus trabajos."
-              />
-            ),
+            element: <MisOficios titulo="Mi oficio" />,
           },
           {
             path: 'chats',
@@ -69,21 +65,11 @@ export const rutas: RouteObject[] = [
           { index: true, element: <Navigate to="buscar" replace /> },
           {
             path: 'buscar',
-            element: (
-              <PantallaPendiente
-                titulo="Buscar trabajadores"
-                descripcion="Aquí podrás encontrar trabajadores por oficio y comuna."
-              />
-            ),
+            element: <PantallaBuscar />,
           },
           {
             path: 'trabajos',
-            element: (
-              <PantallaPendiente
-                titulo="Mis trabajos"
-                descripcion="Aquí podrás publicar trabajos y revisar quiénes postulan."
-              />
-            ),
+            element: <PantallaMisTrabajos />,
           },
           {
             path: 'chats',
@@ -104,15 +90,16 @@ export const rutas: RouteObject[] = [
       {
         element: <RequiereCuenta />,
         children: [
+          { path: '/contratar/trabajos/nuevo', element: <PantallaEditarTrabajo key="nuevo" /> },
+          { path: '/contratar/trabajos/:id/editar', element: <PantallaEditarTrabajo key="editar" /> },
+          { path: '/trabajar/oficio/nuevo', element: <PantallaEditarOficio key="nuevo" /> },
+          { path: '/trabajar/oficio/:id/editar', element: <PantallaEditarOficio key="editar" /> },
           { path: '/perfil/datos', element: <PantallaDatos /> },
           {
             path: '/perfil/oficios',
             element: (
               <PaginaSimple volverA="/perfil" etiquetaVolver="Mi cuenta">
-                <PantallaPendiente
-                  titulo="Mis oficios"
-                  descripcion="Aquí verás los oficios que tengas publicados."
-                />
+                <MisOficios titulo="Mis oficios" />
               </PaginaSimple>
             ),
           },

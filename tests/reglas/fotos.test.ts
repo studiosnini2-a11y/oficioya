@@ -1,0 +1,114 @@
+import { assertFails, assertSucceeds, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import { doc, setDoc } from 'firebase/firestore';
+import { deleteObject, getBytes, listAll, ref, uploadBytes } from 'firebase/storage';
+import { afterAll, beforeAll, describe, it } from 'vitest';
+import { crearEntorno } from './entorno.ts';
+
+const FOTO = 'fotoPublicada0000001';
+const SIN_PUBLICAR = 'fotoSinPublicar00001';
+const JPEG = { contentType: 'image/jpeg' };
+const contenido = new Uint8Array([1, 2, 3]);
+
+const ABIERTO = 'trabajos/ana/trabajoAbierto000001';
+const EN_CURSO = 'trabajos/ana/trabajoEnCurso000001';
+const CANCELADO = 'trabajos/ana/trabajoCancelado0001';
+const OFICIO = 'oficios/beto/oficioDeBeto00000001';
+/** Beto intenta colgarse del trabajo de Ana desde su propia carpeta. */
+const AJENO = 'trabajos/beto/trabajoAbierto000001';
+
+let entorno: RulesTestEnvironment;
+
+beforeAll(async () => {
+  // Las reglas de Storage consultan Firestore en el proyecto del emulador.
+  entorno = await crearEntorno('fotos', 'demo-oficioya');
+  await entorno.withSecurityRulesDisabled(async (admin) => {
+    const db = admin.firestore();
+    const trabajo = { clientId: 'ana', fotos: [FOTO] };
+    await setDoc(doc(db, 'jobs/trabajoAbierto000001'), { ...trabajo, status: 'OPEN' });
+    await setDoc(doc(db, 'jobs/trabajoCancelado0001'), { ...trabajo, status: 'CANCELLED' });
+    await setDoc(doc(db, 'jobs/trabajoEnCurso000001'), {
+      ...trabajo,
+      status: 'IN_PROGRESS',
+      workerId: 'beto',
+    });
+    await setDoc(doc(db, 'services/oficioDeBeto00000001'), { workerId: 'beto', fotos: [FOTO] });
+    const rutas = [ABIERTO, EN_CURSO, CANCELADO, OFICIO, AJENO].flatMap((carpeta) => [
+      `${carpeta}/${FOTO}`,
+      `${carpeta}/${SIN_PUBLICAR}`,
+    ]);
+    for (const ruta of [...rutas, `perfiles/ana/${FOTO}`]) {
+      await uploadBytes(ref(admin.storage(), ruta), contenido, JPEG);
+    }
+  });
+});
+
+afterAll(() => entorno.cleanup());
+
+const como = (uid: string) => entorno.authenticatedContext(uid).storage();
+const visita = () => entorno.unauthenticatedContext().storage();
+type Storage = ReturnType<typeof visita>;
+const leer = (storage: Storage, ruta: string) => getBytes(ref(storage, ruta));
+const subir = (storage: Storage, ruta: string, bytes = contenido, tipo = 'image/jpeg') =>
+  uploadBytes(ref(storage, ruta), bytes, { contentType: tipo });
+
+describe('ver fotos', () => {
+  it('las de un trabajo abierto y de un oficio las ve cualquiera', async () => {
+    await assertSucceeds(leer(visita(), `${ABIERTO}/${FOTO}`));
+    await assertSucceeds(leer(visita(), `${OFICIO}/${FOTO}`));
+  });
+
+  it('las de un trabajo en curso, solo sus partes', async () => {
+    await assertSucceeds(leer(como('ana'), `${EN_CURSO}/${FOTO}`));
+    await assertSucceeds(leer(como('beto'), `${EN_CURSO}/${FOTO}`));
+    await assertFails(leer(como('carla'), `${EN_CURSO}/${FOTO}`));
+    await assertFails(leer(visita(), `${EN_CURSO}/${FOTO}`));
+  });
+
+  it('las de un trabajo cancelado, solo su dueña', async () => {
+    await assertSucceeds(leer(como('ana'), `${CANCELADO}/${FOTO}`));
+    await assertFails(leer(como('beto'), `${CANCELADO}/${FOTO}`));
+  });
+
+  it.each([ABIERTO, OFICIO])('en %s no se ve una foto que no se publicó', async (carpeta) => {
+    await assertFails(leer(como('carla'), `${carpeta}/${SIN_PUBLICAR}`));
+  });
+
+  it('nadie muestra fotos en el trabajo de otra persona', async () => {
+    await assertFails(leer(como('carla'), `${AJENO}/${FOTO}`));
+  });
+
+  it('la de perfil pide sesión', async () => {
+    await assertSucceeds(leer(como('beto'), `perfiles/ana/${FOTO}`));
+    await assertFails(leer(visita(), `perfiles/ana/${FOTO}`));
+  });
+
+  it('nadie lista carpetas', async () => {
+    await assertFails(listAll(ref(como('ana'), ABIERTO)));
+    await assertFails(listAll(ref(como('ana'), 'perfiles/ana')));
+  });
+});
+
+describe.each([
+  ['perfiles', 'perfiles/ana'],
+  ['trabajos', ABIERTO],
+  ['oficios', 'oficios/ana/oficioDeAna000000001'],
+])('subir y borrar en %s', (_nombre, carpeta) => {
+  it('solo en la carpeta propia', async () => {
+    const ruta = `${carpeta}/fotoNueva00000000001`;
+    await assertFails(subir(visita(), ruta));
+    await assertFails(subir(como('beto'), ruta));
+    await assertSucceeds(subir(como('ana'), ruta));
+    // No se reemplaza una foto que ya existe.
+    await assertFails(subir(como('ana'), ruta));
+    await assertFails(deleteObject(ref(como('beto'), ruta)));
+    await assertSucceeds(deleteObject(ref(como('ana'), ruta)));
+  });
+
+  it('solo imágenes JPEG de hasta 2 MB', async () => {
+    const ruta = `${carpeta}/fotoNueva00000000002`;
+    await assertFails(subir(como('ana'), ruta, contenido, 'text/html'));
+    await assertFails(subir(como('ana'), ruta, contenido, 'image/svg+xml'));
+    await assertFails(subir(como('ana'), ruta, new Uint8Array(2 * 1024 * 1024 + 1)));
+    await assertFails(subir(como('ana'), `${carpeta}/nombre-raro.jpg`));
+  });
+});

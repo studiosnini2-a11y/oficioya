@@ -95,7 +95,7 @@ El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
 
 | Colección | Contenido | Quién lee |
 |---|---|---|
-| `users/{uid}` | nombre, comuna, foto, promedio, verificado | usuarios con sesión, de a un perfil |
+| `users/{uid}` | nombre, comuna, foto, promedio, verificado | usuarios con sesión, de a un perfil (el nombre también se ve en lo que publica) |
 | `private/{uid}` | teléfono, preferencias | solo el dueño |
 | `services/{id}` | oficios publicados | público |
 | `jobs/{id}` | trabajo, partes, estado, monto | público si está `OPEN`; si no, las partes |
@@ -109,7 +109,19 @@ El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
 
 ### Solo en el servidor
 
-Aceptar oferta, marcar realizado, confirmar o liberar pagos, abrir y resolver reclamos, calificar y aprobar identidades. El navegador nunca escribe `status`, montos pagados, promedios ni `verified`.
+Aceptar oferta, marcar realizado, confirmar o liberar pagos, abrir y resolver reclamos, calificar y aprobar identidades. El navegador nunca cambia `status`, montos pagados, promedios ni `verified`.
+
+Al publicar un trabajo, el navegador lo crea y las reglas solo aceptan `OPEN`. Desde ahí, todo cambio de estado, también cancelar, lo hace el servidor.
+
+### Fotos en Storage
+
+| Carpeta | Quién las ve |
+|---|---|
+| `perfiles/{uid}/{foto}` | personas con sesión |
+| `trabajos/{uid}/{jobId}/{foto}` | cualquiera si el trabajo está `OPEN`; si no, las partes |
+| `oficios/{uid}/{serviceId}/{foto}` | cualquiera |
+
+En Firestore se guarda solo el ID de cada foto.
 
 ## 6. Plan por etapas
 
@@ -142,7 +154,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 2 (trabajos y oficios), por empezar
+- **Etapa actual:** 3 (postulación y chat), por empezar
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -150,18 +162,35 @@ Actualizar al final de cada chat.
     - Ingreso con Google, que se prueba a mano con una cuenta real
     - Modo invitado: solo mira; las secciones personales piden iniciar sesión
     - Perfil con nombre, comuna y teléfono. Los datos siguen ahí al recargar
-    - Reglas de `users` y `private`, con pruebas. El resto sigue cerrado
+    - Reglas de `users` y `private`, con pruebas
+  - Etapa 2 (trabajos y oficios), probada por Nini el 31-12-2026 con dos cuentas y los emuladores, en su computador con Windows y en su celular. No está publicada en `oficioya-dev`:
+    - Trabajos: publicar, editar y cancelar, con monto obligatorio, fecha opcional y hasta 3 fotos
+    - Oficios: publicar, editar y borrar, con tarifa base y hasta 6 fotos
+    - Ofertas y Buscar trabajadores, con filtro por oficio y comuna, de a 20 resultados
+    - Foto de perfil opcional
+    - Servidor (`functions/`): cancelar trabajos, llevar el nombre y la foto nuevos a lo publicado y borrar fotos que ya no se usan
+    - Reglas de `jobs`, `services` y Storage, con pruebas. El resto sigue cerrado
+    - `npm.cmd run probar`: abre la app con todo simulado en el computador y el celular, sin costo
 - **Decisiones tomadas:**
   - Partir de cero, con los datos en Santiago (`southamerica-west1`)
+  - Dejar los cobros para el final (Nini, 31-12-2026): Storage y Cloud Functions se desarrollan y prueban con emuladores, sin activar Blaze. Sin Blaze, las fotos y el servidor no pueden funcionar en internet: habrá que decidirlo antes del piloto
   - La billetera no aparece hasta la etapa 7, y los textos no hablan de cobrar ni liberar pagos, porque la primera versión no maneja dinero
   - Se necesitan Node 24.12 o superior y, para los emuladores, Java 25 o superior
   - El perfil se completa en un segundo paso, igual para correo y Google. Si se corta a la mitad, la app lo pide de nuevo al entrar
   - El teléfono es opcional y privado: se guarda en `private/{uid}` y solo lo lee su dueño
   - La contraseña pide 8 caracteres como mínimo en la app
-  - La foto de perfil queda para la etapa 2, porque Storage exige el plan Blaze. Mientras, se ven las iniciales
   - Se usan las 8 comunas del prototipo hasta decidir dónde parte el piloto
-- **Próximo paso:** etapa 2 (trabajos y oficios). Las fotos necesitan Storage, que exige el plan Blaze: configurar antes las alertas de presupuesto
+  - Montos entre $5.000 y $10.000.000, en pesos enteros. La tarifa de un oficio se muestra como "Desde"
+  - La fecha del trabajo es opcional ("a convenir"). Si ya pasó, el trabajo deja de mostrarse en Ofertas y su dueño ve un aviso para editarlo
+  - Los trabajos no se borran, se cancelan. Los oficios sí se borran, con sus fotos
+  - Las publicaciones propias aparecen en Ofertas y Buscar trabajadores con el aviso "Es tu publicación" (pedido de Nini). En la etapa 3, nadie debe poder postular a su propio trabajo
+  - La tarjeta ya muestra todo el trabajo: no se agrega otra pantalla de detalle por ahora
+  - Un invitado ve el nombre de quien publica, pero no su foto de perfil
+  - Cada foto se achica en el celular y se convierte a JPEG, lo que también quita la ubicación guardada en el archivo
+- **Próximo paso:** etapa 3 (postulación y chat), también con emuladores
 - **Pendiente:**
-  - App Check: agregarlo antes de publicar la app en internet
+  - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
+  - Botones para postular (etapa 3) y contratar directo (etapa 4)
+  - App Check: agregarlo antes de publicar la app en internet. También limita que alguien suba fotos en exceso
   - Decidir si se exigirá confirmar el correo. Hoy alguien puede registrarse con un correo que no es suyo
 - **Errores conocidos:** ninguno en la base nueva. Los de la sección 4 son del prototipo y se resuelven en su etapa

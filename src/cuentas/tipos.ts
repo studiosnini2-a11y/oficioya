@@ -6,12 +6,18 @@ export interface Usuario {
   nombreSugerido: string | null;
 }
 
-export interface Perfil {
-  /** Lo ven otras personas con sesión. */
+/** Lo que la persona escribe en el formulario. */
+export interface DatosPerfil {
+  /** Lo ve cualquiera en lo que publique; el perfil, solo quien tiene sesión. */
   nombre: string;
   comuna: string;
   /** Privado: se guarda aparte y solo lo lee su dueño. */
   telefono: string | null;
+}
+
+export interface Perfil extends DatosPerfil {
+  /** ID de su foto en Storage. */
+  foto: string | null;
 }
 
 export type EstadoSesion =
@@ -33,5 +39,7 @@ export interface ServicioCuentas {
   /** null si la cuenta existe pero aún no completa su perfil. */
   leerPerfil(uid: string): Promise<Perfil | null>;
   /** Termina solo cuando el servidor confirmó los datos. */
-  guardarPerfil(uid: string, perfil: Perfil): Promise<void>;
+  guardarPerfil(uid: string, datos: DatosPerfil): Promise<void>;
+  /** Con null quita la foto. Devuelve el ID de la foto guardada. */
+  guardarFoto(uid: string, foto: Blob | null): Promise<string | null>;
 }
