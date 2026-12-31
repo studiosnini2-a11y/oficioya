@@ -155,7 +155,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 3 (postulación y chat), programada; falta que Nini la pruebe
+- **Etapa actual:** 4 (oferta y avance), por empezar
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -172,7 +172,7 @@ Actualizar al final de cada chat.
     - Servidor (`functions/`): cancelar trabajos, llevar el nombre y la foto nuevos a lo publicado y borrar fotos que ya no se usan
     - Reglas de `jobs`, `services` y Storage, con pruebas. El resto sigue cerrado
     - `npm.cmd run probar`: abre la app con todo simulado en el computador y el celular, sin costo
-  - Etapa 3 (postulación y chat), con pruebas automáticas y los emuladores. No está publicada en `oficioya-dev`:
+  - Etapa 3 (postulación y chat), probada por Nini el 31-12-2026 con dos cuentas y los emuladores. No está publicada en `oficioya-dev`:
     - Postular abre el chat; si ya se postuló, abre el mismo. Nadie puede postular a su propio trabajo
     - Retirar la postulación, con aviso en el chat, y volver a postular mientras el trabajo siga publicado
     - Un chat por trabajo y trabajador, al instante, con texto y fotos, "Ver publicación" y no leídos guardados
@@ -199,7 +199,9 @@ Actualizar al final de cada chat.
   - Cada modo muestra solo los chats de ese rol. El inicio avisa si hay chats sin leer en el otro modo
   - Los mensajes y las fotos enviadas no se editan ni se borran: pueden servir para resolver un reclamo (etapa 5)
   - Los mensajes tienen 1.000 caracteres como máximo y una foto cada uno
-- **Próximo paso:** que Nini pruebe la etapa 3 con dos cuentas; después, etapa 4 (oferta y avance)
+  - La oferta formal de la etapa 4 debe incluir la fecha acordada (pedido de Nini)
+  - Por ahora la app no cobra ni dice que retiene dinero: el pago se acuerda por fuera. Cómo ganar dinero se verá después (Nini, 31-12-2026)
+- **Próximo paso:** etapa 4 (oferta y avance), también con emuladores
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
   - Botón para contratar directo (etapa 4)
