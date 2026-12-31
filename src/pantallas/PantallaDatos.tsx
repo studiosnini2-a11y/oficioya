@@ -13,6 +13,7 @@ export function PantallaDatos() {
       <FormularioPerfil
         key={estado.usuario.uid}
         inicial={estado.perfil}
+        nombreFijo={estado.perfil.verificada}
         textoBoton="Guardar cambios"
       />
     </PaginaSimple>

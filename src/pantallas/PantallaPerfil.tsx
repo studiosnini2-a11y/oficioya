@@ -2,6 +2,7 @@ import {
   ClipboardCheck,
   LogIn,
   Scale,
+  ScanFace,
   Settings,
   ShieldCheck,
   Star,
@@ -15,6 +16,7 @@ import { FilaMenu } from '../componentes/FilaMenu.tsx';
 import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
 import { Avatar } from '../fotos/Avatar.tsx';
+import { InsigniaVerificada } from '../identidad/InsigniaVerificada.tsx';
 import { usePublicacion } from '../publicaciones/usePublicacion.ts';
 import { useServicios } from '../servicios/contexto.ts';
 
@@ -41,6 +43,7 @@ export function PantallaPerfil() {
               <p className="truncate text-lg font-semibold">{activa.perfil.nombre}</p>
               <p className="text-suave">{activa.perfil.comuna}</p>
               <p className="truncate text-sm text-suave">{activa.usuario.correo}</p>
+              {activa.perfil.verificada && <InsigniaVerificada />}
             </div>
           </div>
           <ul className={LISTA}>
@@ -92,6 +95,11 @@ function FilaAdministracion({ uid }: { uid: string }) {
         a="/administracion/publicaciones"
         icono={ClipboardCheck}
         etiqueta="Administración: publicaciones"
+      />
+      <FilaMenu
+        a="/administracion/identidades"
+        icono={ScanFace}
+        etiqueta="Administración: identidades"
       />
       <FilaMenu
         a="/administracion/reclamos"

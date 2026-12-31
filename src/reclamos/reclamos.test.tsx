@@ -100,6 +100,7 @@ describe('calificar', () => {
 describe('perfil de una persona', () => {
   const persona = {
     uid: 'beto',
+    verificada: true,
     nombre: 'Beto Ficticio',
     comuna: 'Macul',
     foto: null,

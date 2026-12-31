@@ -2,6 +2,7 @@ import { createContext, use } from 'react';
 import type { ServicioCalificaciones } from '../calificaciones/tipos.ts';
 import type { ServicioChats } from '../chats/tipos.ts';
 import type { ServicioFotos } from '../fotos/servicioFotos.ts';
+import type { ServicioIdentidad } from '../identidad/tipos.ts';
 import type { ServicioOfertas } from '../ofertas/tipos.ts';
 import type { ServicioPublicaciones } from '../publicaciones/tipos.ts';
 import type { ServicioReclamos } from '../reclamos/tipos.ts';
@@ -11,6 +12,7 @@ export interface Servicios {
   calificaciones: ServicioCalificaciones;
   chats: ServicioChats;
   fotos: ServicioFotos;
+  identidad: ServicioIdentidad;
   ofertas: ServicioOfertas;
   publicaciones: ServicioPublicaciones;
   reclamos: ServicioReclamos;

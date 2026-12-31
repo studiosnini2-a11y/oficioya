@@ -51,6 +51,9 @@ service cloud.firestore {
       allow update: if esDuenio(uid)
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['nombre', 'comuna', 'foto', 'actualizadoEn'])
+        // El nombre verificado es el del carnet: ya no se cambia.
+        && (resource.data.get('verified', false) != true
+          || request.resource.data.nombre == resource.data.nombre)
         && camposValidos()
         && fotoValida();
     }
@@ -91,6 +94,11 @@ service cloud.firestore {
 
     function perfilPropio() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // `verified` lo cambia solo el servidor, al aprobar la identidad.
+    function tieneIdentidad() {
+      return perfilPropio().get('verified', false) == true;
     }
 
     // Trabajos y oficios se publican recién cuando la administración los aprueba:
@@ -135,7 +143,8 @@ service cloud.firestore {
         && request.resource.data.creadoEn == request.time
         && publicacionValida(request.resource.data, 3)
         && fechaValida()
-        && request.resource.data.nombre == perfilPropio().nombre;
+        && request.resource.data.nombre == perfilPropio().nombre
+        && tieneIdentidad();
       allow update: if esDuenio(resource.data.clientId)
         && esEditable(resource.data.status)
         && request.resource.data.status == 'PENDING_REVIEW'
@@ -143,7 +152,8 @@ service cloud.firestore {
           .hasOnly(['titulo', 'descripcion', 'categoria', 'comuna', 'monto', 'fecha', 'fotos',
             'status', 'actualizadoEn'])
         && publicacionValida(request.resource.data, 3)
-        && fechaValida();
+        && fechaValida()
+        && tieneIdentidad();
 
       // Postulaciones. Las escribe solo el servidor, junto con su chat.
       match /proposals/{workerId} {
@@ -169,14 +179,16 @@ service cloud.firestore {
         && request.resource.data.creadoEn == request.time
         && publicacionValida(request.resource.data, 6)
         && request.resource.data.nombre == perfilPropio().nombre
-        && request.resource.data.foto == perfilPropio().get('foto', null);
+        && request.resource.data.foto == perfilPropio().get('foto', null)
+        && tieneIdentidad();
       allow update: if esDuenio(resource.data.workerId)
         && esEditable(resource.data.status)
         && request.resource.data.status == 'PENDING_REVIEW'
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['titulo', 'descripcion', 'categoria', 'comuna', 'monto', 'fotos',
             'status', 'actualizadoEn'])
-        && publicacionValida(request.resource.data, 6);
+        && publicacionValida(request.resource.data, 6)
+        && tieneIdentidad();
       allow delete: if esDuenio(resource.data.workerId);
     }
 
@@ -279,6 +291,13 @@ service cloud.firestore {
     match /disputes/{id} {
       allow get: if request.auth != null
         && (request.auth.uid in resource.data.participantes || esAdmin());
+      allow list: if request.query.limit <= 50 && esAdmin();
+    }
+
+    // RUT y estado de la verificación. Los ven su dueño y la administración, y los
+    // escribe solo el servidor (enviarIdentidad y revisarIdentidad).
+    match /identity/{uid} {
+      allow get: if esDuenio(uid) || esAdmin();
       allow list: if request.query.limit <= 50 && esAdmin();
     }
 

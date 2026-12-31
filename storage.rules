@@ -90,6 +90,17 @@ service firebase.storage {
         && !(chat().trabajoEstado in ['CANCELLED', 'TAKEN_DOWN']);
     }
 
+    // Carnet y selfie. Los ve solo la administración, y solo mientras los revisa.
+    // Los guarda y los borra el servidor: desde el navegador nadie escribe aquí.
+    match /identidades/{uid}/{envioId}/{documento} {
+      function porRevisar() {
+        let identidad = firestore.get(/databases/(default)/documents/identity/$(uid)).data;
+        return identidad.status == 'PENDING' && identidad.envioId == envioId;
+      }
+
+      allow get: if esAdmin() && porRevisar();
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

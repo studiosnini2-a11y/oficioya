@@ -18,6 +18,8 @@ export interface DatosPerfil {
 export interface Perfil extends DatosPerfil {
   /** ID de su foto en Storage. */
   foto: string | null;
+  /** La administración aprobó su identidad. Lo cambia solo el servidor. */
+  verificada: boolean;
 }
 
 export type EstadoSesion =
@@ -38,6 +40,8 @@ export interface ServicioCuentas {
   cerrarSesion(): Promise<void>;
   /** null si la cuenta existe pero aún no completa su perfil. */
   leerPerfil(uid: string): Promise<Perfil | null>;
+  /** Avisa cuando aprueban o quitan la verificación. Devuelve cómo dejar de escuchar. */
+  observarVerificacion(uid: string, alCambiar: (verificada: boolean) => void): () => void;
   /** Termina solo cuando el servidor confirmó los datos. */
   guardarPerfil(uid: string, datos: DatosPerfil): Promise<void>;
   /** Con null quita la foto. Devuelve el ID de la foto guardada. */

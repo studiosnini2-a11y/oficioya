@@ -6,6 +6,7 @@ import { NOMBRE_ROL } from '../chats/partes.ts';
 import { Aviso } from '../componentes/Aviso.tsx';
 import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
 import { Avatar } from '../fotos/Avatar.tsx';
+import { InsigniaVerificada } from '../identidad/InsigniaVerificada.tsx';
 import { formatoDia } from '../publicaciones/formato.ts';
 import { ListaPublicaciones } from '../publicaciones/ListaPublicaciones.tsx';
 import { usePaginas } from '../publicaciones/usePaginas.ts';
@@ -57,6 +58,7 @@ function Persona({ uid }: { uid: string }) {
         <div className="min-w-0">
           <h1 className="text-xl font-bold wrap-anywhere">{persona.nombre}</h1>
           <p className="text-suave">{persona.comuna}</p>
+          {persona.verificada && <InsigniaVerificada />}
         </div>
       </div>
       <div className="mt-4">

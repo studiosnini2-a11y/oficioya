@@ -1,9 +1,12 @@
 import { Navigate, type RouteObject } from 'react-router';
+import { RequiereIdentidad } from '../identidad/RequiereIdentidad.tsx';
 import { MarcoModo } from '../componentes/MarcoModo.tsx';
 import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
 import { PantallaBuscar } from '../pantallas/PantallaBuscar.tsx';
 import { PantallaChat } from '../pantallas/PantallaChat.tsx';
 import { PantallaChats } from '../pantallas/PantallaChats.tsx';
+import { PantallaIdentidad } from '../pantallas/PantallaIdentidad.tsx';
+import { PantallaIdentidades } from '../pantallas/PantallaIdentidades.tsx';
 import { PantallaCompletarPerfil } from '../pantallas/PantallaCompletarPerfil.tsx';
 import { PantallaContratar } from '../pantallas/PantallaContratar.tsx';
 import { PantallaDatos } from '../pantallas/PantallaDatos.tsx';
@@ -90,15 +93,24 @@ export const rutas: RouteObject[] = [
             element: <SoloAdministracion />,
             children: [
               { path: '/administracion/publicaciones', element: <PantallaRevision /> },
+              { path: '/administracion/identidades', element: <PantallaIdentidades /> },
               { path: '/administracion/reclamos', element: <PantallaReclamos /> },
               { path: '/administracion/reclamos/:id', element: <PantallaReclamo /> },
             ],
           },
-          { path: '/contratar/directo/:oficioId', element: <PantallaContratar /> },
-          { path: '/contratar/trabajos/nuevo', element: <PantallaEditarTrabajo key="nuevo" /> },
-          { path: '/contratar/trabajos/:id/editar', element: <PantallaEditarTrabajo key="editar" /> },
-          { path: '/trabajar/oficio/nuevo', element: <PantallaEditarOficio key="nuevo" /> },
-          { path: '/trabajar/oficio/:id/editar', element: <PantallaEditarOficio key="editar" /> },
+          {
+            element: <RequiereIdentidad />,
+            children: [
+              { path: '/contratar/directo/:oficioId', element: <PantallaContratar /> },
+              { path: '/contratar/trabajos/nuevo', element: <PantallaEditarTrabajo key="nuevo" /> },
+              {
+                path: '/contratar/trabajos/:id/editar',
+                element: <PantallaEditarTrabajo key="editar" />,
+              },
+              { path: '/trabajar/oficio/nuevo', element: <PantallaEditarOficio key="nuevo" /> },
+              { path: '/trabajar/oficio/:id/editar', element: <PantallaEditarOficio key="editar" /> },
+            ],
+          },
           { path: '/perfil/datos', element: <PantallaDatos /> },
           {
             path: '/perfil/oficios',
@@ -108,17 +120,7 @@ export const rutas: RouteObject[] = [
               </PaginaSimple>
             ),
           },
-          {
-            path: '/perfil/identidad',
-            element: (
-              <PaginaSimple volverA="/perfil" etiquetaVolver="Mi cuenta">
-                <PantallaPendiente
-                  titulo="Verificación de identidad"
-                  descripcion="Aquí podrás verificar tu identidad. Por ahora no envíes ningún documento."
-                />
-              </PaginaSimple>
-            ),
-          },
+          { path: '/perfil/identidad', element: <PantallaIdentidad /> },
           {
             path: '/perfil/configuracion',
             element: (

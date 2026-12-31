@@ -31,8 +31,10 @@ describe('revisarPublicacion', () => {
     ['trabajo', 'jobs'],
     ['oficio', 'services'],
   ])('aprueba un %s, y repetirlo no falla', async (tipo, coleccion) => {
-    const id = nuevoId();
-    const anterior = { status: 'PENDING_REVIEW', actualizadoEn, motivoRevision: MOTIVO };
+    const [id, ana] = [nuevoId(), nuevoId()];
+    await escribir(`users/${ana}`, { nombre: 'Ana', verified: true });
+    const autor = tipo === 'trabajo' ? { clientId: ana } : { workerId: ana };
+    const anterior = { ...autor, status: 'PENDING_REVIEW', actualizadoEn, motivoRevision: MOTIVO };
     await escribir(`${coleccion}/${id}`, anterior);
     const datos = { tipo, id, decision: 'aprobar', version: EDITADO };
     await eva.revisar(datos);

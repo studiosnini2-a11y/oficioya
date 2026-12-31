@@ -2,6 +2,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { z } from 'zod';
 import { guardarAviso, refChat } from './chats.ts';
+import { exigirIdentidad } from './identidad.ts';
 import {
   camposOferta,
   crearOferta,
@@ -24,7 +25,11 @@ export const enviarOferta = onCall(async (peticion) => {
   const chat = refChat(trabajoId, workerId);
 
   await db.runTransaction(async (transaccion) => {
-    const [docTrabajo, docChat] = await transaccion.getAll(db.doc(`jobs/${trabajoId}`), chat);
+    const [docTrabajo, docChat, docPerfil] = await transaccion.getAll(
+      db.doc(`jobs/${trabajoId}`),
+      chat,
+      db.doc(`users/${uid}`),
+    );
     const trabajo = docTrabajo?.data();
     const actual = docChat?.data();
     if (!trabajo || !actual || trabajo.clientId !== uid) {
@@ -37,6 +42,7 @@ export const enviarOferta = onCall(async (peticion) => {
     if (!estaDisponible(actual.postulacion)) {
       throw new HttpsError('failed-precondition', 'Esta persona ya retiró su postulación.');
     }
+    exigirIdentidad(docPerfil?.data(), 'enviar una oferta');
     // Repetir la petición no es un error: esa misma oferta ya espera respuesta.
     const anterior = actual.oferta;
     if (

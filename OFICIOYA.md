@@ -40,6 +40,22 @@ Trabajos y oficios usan los mismos estados. Solo `OPEN` es público.
 - Un trabajo con acuerdo no se da de baja, porque ya no es público: se cancela o se reclama.
 - La contratación directa no se revisa, porque nunca es pública, pero solo se puede contratar desde un oficio en `OPEN`.
 
+### Identidad
+
+Cualquiera se registra y mira. Para publicar, editar, postular, ofertar, contratar o aceptar una oferta hay que tener la identidad verificada, y la otra parte también.
+
+| Estado | En pantalla | Qué puede hacer la persona |
+|---|---|---|
+| sin envío | Formulario | enviar RUT, carnet por ambos lados y selfie |
+| `PENDING` | En revisión | esperar |
+| `APPROVED` | Identidad verificada | todo; su nombre ya no cambia |
+| `REJECTED` | No quedó verificada, con motivo | corregir y enviar de nuevo |
+
+- Al aprobar o rechazar, las fotos se borran. Quedan el RUT, el resultado, la fecha y quién decidió.
+- Un RUT verifica una sola cuenta. La app revisa que el RUT sea válido, no de quién es: eso lo compara la administración con el carnet.
+- La administración puede quitar una verificación, con motivo. Lo ya publicado se sigue viendo, pero nadie puede postular ni contratar ahí.
+- Lo que ya estaba en curso no se corta: sus chats siguen y se puede terminar, cancelar, reclamar y calificar.
+
 Un trabajo aceptado se puede cancelar mientras nadie lo marque como realizado. Un reclamo lo deja en `DISPUTED` hasta que la administración decide si queda `COMPLETED` o `CANCELLED`, y quién puede calificar: ambos, solo una parte o ninguno.
 
 Mientras la app no maneje pagos, `PENDING_RELEASE` no se usa: cuando ambos marcan realizado, el trabajo pasa de `IN_PROGRESS` a `COMPLETED`.
@@ -126,11 +142,11 @@ El proyecto `oficioya-cl` era del prototipo: la app nueva se niega a usarlo.
 | `reviews/{jobId_autorId}` | nota de 1 a 5 y comentario | público |
 | `disputes/{jobId}` | reclamo y resolución, uno por trabajo | las partes y administración |
 | `admins/{uid}` | quién administra | cada persona, solo el suyo; se escribe solo desde la consola de Firebase |
-| `identity/{uid}` | RUT y estado | dueño y administración |
+| `identity/{uid}` | RUT, estado, motivo y autorización; uno por persona | dueño y administración |
 
 ### Solo en el servidor
 
-Aprobar, rechazar y dar de baja publicaciones, postular, retirar la postulación, contratar directo, enviar, aceptar o rechazar una oferta, marcar realizado, cancelar un trabajo en curso, confirmar o liberar pagos, abrir y resolver reclamos, calificar y aprobar identidades. El navegador nunca cambia `status`, montos pagados, promedios ni `verified`.
+Aprobar, rechazar y dar de baja publicaciones, postular, retirar la postulación, contratar directo, enviar, aceptar o rechazar una oferta, marcar realizado, cancelar un trabajo en curso, confirmar o liberar pagos, abrir y resolver reclamos, calificar, y recibir, aprobar o rechazar identidades. El navegador nunca cambia `status`, montos pagados, promedios ni `verified`.
 
 Al publicar o editar un trabajo o un oficio, el navegador lo guarda y las reglas solo aceptan `PENDING_REVIEW`. Todo otro cambio de estado, también aprobar y cancelar, lo hace el servidor.
 
@@ -141,6 +157,7 @@ Al publicar o editar un trabajo o un oficio, el navegador lo guarda y las reglas
 | `perfiles/{uid}/{foto}` | personas con sesión |
 | `trabajos/{uid}/{jobId}/{foto}` | cualquiera si el trabajo está `OPEN`; si no, las partes. Administración, lo que revisa y los reclamos abiertos |
 | `oficios/{uid}/{serviceId}/{foto}` | cualquiera si el oficio está `OPEN`; si no, dueño y administración |
+| `identidades/{uid}/{envioId}/{documento}` | administración, solo mientras está en revisión; después se borran. Las guarda y las borra el servidor |
 | `chats/{jobId_workerId}/{uid}/{foto}` | los dos participantes y, con un reclamo abierto, administración; no se borran |
 
 En Firestore se guarda solo el ID de cada foto. Una foto que está en una publicación no se puede borrar ni reemplazar desde el navegador: así nadie la cambia después de la aprobación.
@@ -168,7 +185,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 1. **Pagos.** Mercado Pago ofrece en Chile división automática entre vendedor y marketplace. Dividir un pago no equivale a retenerlo hasta terminar el trabajo: hay que confirmar con la pasarela si permite esa retención y revisar con un abogado las implicancias de custodiar dinero ajeno.
 2. **Comisión.** Decidir quién absorbe la tarifa de la pasarela, que es aparte del 10%.
-3. **Datos personales.** Carnet, RUT y selfies exigen cuidado especial. Revisar la Ley 21.719 con un abogado: base legal, plazo de conservación y eliminación. Pedir el consentimiento de foto de perfil separado del de verificación.
+3. **Datos personales.** Carnet, RUT y selfies exigen cuidado especial. Revisar la Ley 21.719 con un abogado: base legal, plazo de conservación y eliminación. Pedir el consentimiento de foto de perfil separado del de verificación (hecho: la selfie nunca es foto de perfil). La ley rige desde el 15-10-2027, porque la Ley 21.855 la postergó. Falta definir cuánto se guarda el RUT, cómo pide alguien que se borre y si la autorización escrita en la app es suficiente. **No pedir documentos reales antes de esa revisión.**
 4. **Impuestos.** Consultar con un contador las boletas de los trabajadores y la factura por comisión.
 5. **Electricidad y gas.** Definir si se exigirá certificación SEC para esos trabajos.
 6. **Comunas.** El prototipo incluye solo 8. Definir dónde parte el piloto.
@@ -177,7 +194,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 5b (aprobación de publicaciones), probada por Nini en Windows el 31-12-2026 ("funciona bien"); falta que pruebe cancelar un trabajo aceptado y resolver un reclamo
+- **Etapa actual:** 6 (identidad), programada; falta que Nini la pruebe. Antes: 5b (aprobación de publicaciones), probada por Nini en Windows el 31-12-2026 ("funciona bien"); falta que pruebe cancelar un trabajo aceptado y resolver un reclamo
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -220,6 +237,12 @@ Actualizar al final de cada chat.
     - Panel "Administración: publicaciones": aprobar, rechazar con motivo y dar de baja con motivo. Quien publicó lee el motivo en su lista
     - Si la publicación cambia mientras se revisa, no se aprueba: hay que leer la versión nueva
     - Reglas de `jobs`, `services` y fotos con pruebas: nadie aprueba lo suyo desde el navegador ni cambia una foto ya publicada
+  - Etapa 6 (identidad), con pruebas automáticas y los emuladores. No está publicada en `oficioya-dev`:
+    - Mi cuenta > Verificación de identidad: RUT con dígito verificador, carnet por ambos lados, selfie y autorización
+    - Panel "Administración: identidades": ver los documentos, aprobar, rechazar con motivo y quitar una verificación
+    - Sin verificación no se publica, postula, oferta, contrata ni acepta. Lo exigen las reglas y el servidor, no solo la pantalla
+    - "Identidad verificada" en Mi cuenta y en el perfil que ven los demás
+    - Reglas de `identity` y de los documentos, con pruebas: nadie se verifica solo, y ni su dueño puede volver a abrir las fotos
 - **Decisiones tomadas:**
   - Partir de cero, con los datos en Santiago (`southamerica-west1`)
   - Dejar los cobros para el final (Nini, 31-12-2026): Storage y Cloud Functions se desarrollan y prueban con emuladores, sin activar Blaze. Sin Blaze, las fotos y el servidor no pueden funcionar en internet: habrá que decidirlo antes del piloto
@@ -260,8 +283,13 @@ Actualizar al final de cada chat.
   - Toda publicación se aprueba antes de mostrarse, y editarla la devuelve a revisión, aunque el cambio sea pequeño
   - Habrá dos cuentas administradoras (Nini, 31-12-2026). El permiso se da por UID en `admins`, nunca por correo: hoy alguien puede registrarse con un correo ajeno. Los correos no se escriben aquí porque el repositorio es público
   - Una cuenta administradora puede aprobar sus propias publicaciones, pero no resolver un reclamo en que participa
-  - La identidad se exigirá antes de publicar, postular o contratar, no al registrarse: cualquiera puede registrarse y mirar (Nini, 31-12-2026)
-- **Próximo paso:** que Nini pruebe la cancelación de un trabajo aceptado y los reclamos con su cuenta de administración; después, etapa 6 (identidad)
+  - La identidad se exige antes de publicar, postular o contratar, no al registrarse: cualquiera puede registrarse y mirar (Nini, 31-12-2026)
+  - Las fotos del carnet y la selfie se borran al aprobar o rechazar (Nini, 31-12-2026)
+  - Las cuentas creadas antes también tienen que verificarse. Lo que ya tenían en curso sigue
+  - No se aprueba una publicación de alguien sin verificar
+  - Con la identidad verificada, el nombre no se cambia: si no, alguien podría verificarse y luego hacerse pasar por otra persona
+  - Las fotos pasan por el servidor y no se comparten con una dirección, que podría abrir cualquiera que la tuviera
+- **Próximo paso:** que Nini pruebe la aprobación, la cancelación de un trabajo aceptado, los reclamos y la identidad; después, etapa 7 (pagos) o preparar la etapa 8, según lo que decida
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
   - Decidir si una calificación debe quedar oculta hasta que la otra persona también califique, para evitar represalias
@@ -271,6 +299,11 @@ Actualizar al final de cada chat.
   - Decidir si más adelante solo se revisan las cuentas nuevas
   - Decidir si el empleador podrá retirar una oferta sin reemplazarla ni cancelar el trabajo
   - Decidir si hará falta bloquear o denunciar a una persona en el chat antes de abrir al público
+  - Quitar el aviso "Versión de prueba" del formulario de identidad solo después de la revisión legal
+  - Los demás ven el nombre y la foto de perfil, pero la administración solo compara el nombre: la foto de perfil puede ser de otra persona
+  - Decidir cómo corrige su nombre alguien ya verificado. Hoy hay que quitarle la verificación y que la envíe de nuevo
+  - Decidir la edad mínima. La fecha de nacimiento está en el carnet, pero la app no la pide
+  - Al activar Storage real: permitir la dirección de la app (CORS), para que la administración vea los documentos, y borrar solos los archivos de `identidades/` con más de 30 días, por si un envío se corta a la mitad
   - App Check: agregarlo antes de publicar la app en internet. También limita que alguien suba fotos en exceso
   - Decidir si se exigirá confirmar el correo. Hoy alguien puede registrarse con un correo que no es suyo
 - **Errores conocidos:** ninguno en la base nueva. Los de la sección 4 son del prototipo y se resuelven en su etapa

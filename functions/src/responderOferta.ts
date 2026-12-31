@@ -2,6 +2,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { z } from 'zod';
 import { guardarAviso, refChat, refPostulacion } from './chats.ts';
+import { exigirIdentidad, exigirOtraIdentidad } from './identidad.ts';
 import { EN_REVISION, estaDisponible, estaEnRevision, estaPorAcordar } from './ofertas.ts';
 import { idFirestore, leerDatos } from './peticion.ts';
 
@@ -48,6 +49,14 @@ export const responderOferta = onCall(async (peticion) => {
         'failed-precondition',
         'La fecha de esta oferta ya pasó. Pide otra con una fecha nueva.',
       );
+    }
+    if (acepta) {
+      const [propio, otro] = await transaccion.getAll(
+        db.doc(`users/${uid}`),
+        db.doc(`users/${actual.clientId}`),
+      );
+      exigirIdentidad(propio?.data(), 'aceptar una oferta');
+      exigirOtraIdentidad(otro?.data());
     }
 
     const ahora = FieldValue.serverTimestamp();

@@ -1,6 +1,7 @@
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { guardarAviso, refChat, refPostulacion } from './chats.ts';
+import { exigirIdentidad, exigirOtraIdentidad } from './identidad.ts';
 import { leerPeticion } from './peticion.ts';
 import { enPesos } from './textos.ts';
 
@@ -34,7 +35,9 @@ export const postular = onCall(async (peticion) => {
     if (!perfil) {
       throw new HttpsError('failed-precondition', 'Completa tu perfil antes de postular.');
     }
+    exigirIdentidad(perfil, 'postular');
     const empleador = (await transaccion.get(db.doc(`users/${trabajo.clientId}`))).data();
+    exigirOtraIdentidad(empleador);
 
     const ahora = FieldValue.serverTimestamp();
     const aviso = guardarAviso(transaccion, chat, {

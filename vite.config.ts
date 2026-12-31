@@ -54,6 +54,8 @@ export default defineConfig(({ command, mode }) => {
           test: {
             name: 'reglas',
             environment: 'node',
+            // El emulador de Storage guarda un solo juego de reglas: dos archivos a la vez se lo pisan.
+            fileParallelism: false,
             include: ['tests/reglas/**/*.test.ts'],
           },
         },

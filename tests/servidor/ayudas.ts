@@ -57,6 +57,8 @@ export async function persona(conCuenta = true) {
     abrirReclamo: httpsCallable(functions, 'abrirReclamo'),
     resolverReclamo: httpsCallable(functions, 'resolverReclamo'),
     revisar: httpsCallable(functions, 'revisarPublicacion'),
+    enviarIdentidad: httpsCallable(functions, 'enviarIdentidad'),
+    revisarIdentidad: httpsCallable(functions, 'revisarIdentidad'),
     contratarDirecto: httpsCallable<unknown, { chatId: string }>(functions, 'contratarDirecto'),
   };
 }
@@ -106,9 +108,9 @@ export const espera = { timeout: 15_000, interval: 250 };
 export async function escenario(cambios: object = {}) {
   const [ana, beto, carla] = await Promise.all([persona(), persona(), persona()]);
   const id = nuevoId();
-  await escribir(`users/${ana.uid}`, { nombre: 'Ana', foto: FOTO });
-  await escribir(`users/${beto.uid}`, { nombre: 'Beto' });
-  await escribir(`users/${carla.uid}`, { nombre: 'Carla' });
+  await escribir(`users/${ana.uid}`, { nombre: 'Ana', foto: FOTO, verified: true });
+  await escribir(`users/${beto.uid}`, { nombre: 'Beto', verified: true });
+  await escribir(`users/${carla.uid}`, { nombre: 'Carla', verified: true });
   await escribir(`jobs/${id}`, {
     clientId: ana.uid,
     nombre: 'Ana',

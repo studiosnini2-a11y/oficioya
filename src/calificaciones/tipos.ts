@@ -16,6 +16,7 @@ export interface Persona {
   nombre: string;
   comuna: string;
   foto: string | null;
+  verificada: boolean;
   calificaciones: Resumenes;
 }
 
