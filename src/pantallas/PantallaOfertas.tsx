@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BotonPostular } from '../chats/BotonPostular.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
 import { Filtros } from '../publicaciones/Filtros.tsx';
 import { ListaPublicaciones } from '../publicaciones/ListaPublicaciones.tsx';
@@ -32,6 +33,7 @@ export function PantallaOfertas() {
             trabajo={trabajo}
             mostrarAutor
             esPropia={trabajo.clientId === uid}
+            acciones={trabajo.clientId !== uid && <BotonPostular trabajo={trabajo} />}
           />
         )}
       </ListaPublicaciones>

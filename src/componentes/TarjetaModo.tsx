@@ -7,9 +7,11 @@ interface Props {
   colorIcono: string;
   titulo: string;
   descripcion: string;
+  chatsSinLeer: number;
 }
 
-export function TarjetaModo({ a, icono: Icono, colorIcono, titulo, descripcion }: Props) {
+export function TarjetaModo({ a, icono: Icono, colorIcono, titulo, ...resto }: Props) {
+  const { descripcion, chatsSinLeer } = resto;
   return (
     <Link
       to={a}
@@ -18,6 +20,11 @@ export function TarjetaModo({ a, icono: Icono, colorIcono, titulo, descripcion }
       <Icono aria-hidden className={`mb-2 size-7 ${colorIcono}`} />
       <span className="text-lg font-semibold">{titulo}</span>
       <span className="text-suave">{descripcion}</span>
+      {chatsSinLeer > 0 && (
+        <span className="mt-1 self-start rounded-md bg-exito-claro px-2 py-0.5 text-sm font-semibold text-exito">
+          {chatsSinLeer === 1 ? '1 chat sin leer' : `${chatsSinLeer} chats sin leer`}
+        </span>
+      )}
     </Link>
   );
 }

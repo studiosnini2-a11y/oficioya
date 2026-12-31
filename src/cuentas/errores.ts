@@ -28,7 +28,6 @@ const MENSAJES: Record<string, string> = {
   'foto/ilegible': 'No pudimos abrir una de las fotos. Prueba con otra.',
   'functions/unauthenticated': 'Inicia sesión de nuevo para hacer esto.',
   'functions/not-found': 'No encontramos ese trabajo.',
-  'functions/failed-precondition': 'Este trabajo ya no se puede cancelar.',
   'functions/internal': SIN_RESPUESTA,
   'functions/unavailable': SIN_RESPUESTA,
   'functions/deadline-exceeded': SIN_RESPUESTA,
@@ -41,6 +40,9 @@ const CANCELADOS = new Set([
   'auth/user-cancelled',
 ]);
 
+/** Con este código, functions/src explica el motivo en un texto para la persona. */
+const CON_MOTIVO = 'functions/failed-precondition';
+
 export function codigoDeError(error: unknown): string {
   return typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
 }
@@ -49,6 +51,7 @@ export function codigoDeError(error: unknown): string {
 export function mensajeDeError(error: unknown): string | null {
   const codigo = codigoDeError(error);
   if (CANCELADOS.has(codigo)) return null;
+  if (codigo === CON_MOTIVO && error instanceof Error) return error.message;
   const mensaje = MENSAJES[codigo];
   if (!mensaje) console.error(error);
   return mensaje ?? 'Algo falló y no se completó la acción. Inténtalo de nuevo.';

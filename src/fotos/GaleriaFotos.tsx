@@ -8,10 +8,11 @@ interface Props {
   fotos: string[];
   /** Para quien usa lector de pantalla: de qué son las fotos. */
   descripcion: string;
+  tamano?: string;
 }
 
 /** Miniaturas que se abren en grande al tocarlas. */
-export function GaleriaFotos({ carpeta, fotos, descripcion }: Props) {
+export function GaleriaFotos({ carpeta, fotos, descripcion, tamano = 'size-20' }: Props) {
   const [ampliada, setAmpliada] = useState<{ url: string; texto: string } | null>(null);
   if (fotos.length === 0) return null;
   return (
@@ -22,6 +23,7 @@ export function GaleriaFotos({ carpeta, fotos, descripcion }: Props) {
             <Miniatura
               ruta={`${carpeta}/${foto}`}
               texto={`Foto ${indice + 1} de ${descripcion}`}
+              tamano={tamano}
               alAbrir={setAmpliada}
             />
           </li>
@@ -46,14 +48,15 @@ export function GaleriaFotos({ carpeta, fotos, descripcion }: Props) {
 interface PropsMiniatura {
   ruta: string;
   texto: string;
+  tamano: string;
   alAbrir: (foto: { url: string; texto: string }) => void;
 }
 
-function Miniatura({ ruta, texto, alAbrir }: PropsMiniatura) {
+function Miniatura({ ruta, texto, tamano, alAbrir }: PropsMiniatura) {
   const direccion = useUrlFoto(ruta);
   if (direccion.tipo !== 'lista') {
     return (
-      <div className="flex size-20 items-center justify-center rounded-lg bg-panel p-1 text-center text-xs text-suave">
+      <div className={`flex ${tamano} items-center justify-center rounded-lg bg-panel p-1 text-center text-xs text-suave`}>
         {direccion.tipo === 'error' ? 'Foto no disponible' : 'Cargando…'}
       </div>
     );
@@ -66,7 +69,7 @@ function Miniatura({ ruta, texto, alAbrir }: PropsMiniatura) {
       onClick={() => alAbrir({ url, texto })}
       className="block overflow-hidden rounded-lg"
     >
-      <img src={url} alt="" loading="lazy" className="size-20 bg-panel object-cover" />
+      <img src={url} alt="" loading="lazy" className={`${tamano} bg-panel object-cover`} />
     </button>
   );
 }

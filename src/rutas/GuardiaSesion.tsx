@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { ProveedorChats } from '../chats/ProveedorChats.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
 import { PantallaCargando } from '../pantallas/PantallaCargando.tsx';
 import { PantallaErrorCuenta } from '../pantallas/PantallaErrorCuenta.tsx';
@@ -15,7 +16,11 @@ export function GuardiaSesion() {
   if (estado.tipo === 'sinPerfil' && pathname !== COMPLETAR) {
     return <Navigate to={COMPLETAR} replace />;
   }
-  return <Outlet />;
+  return (
+    <ProveedorChats>
+      <Outlet />
+    </ProveedorChats>
+  );
 }
 
 /** Para secciones personales: sin cuenta, lleva a iniciar sesión y luego vuelve. */

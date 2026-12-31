@@ -2,6 +2,8 @@ import { Navigate, type RouteObject } from 'react-router';
 import { MarcoModo } from '../componentes/MarcoModo.tsx';
 import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
 import { PantallaBuscar } from '../pantallas/PantallaBuscar.tsx';
+import { PantallaChat } from '../pantallas/PantallaChat.tsx';
+import { PantallaChats } from '../pantallas/PantallaChats.tsx';
 import { PantallaCompletarPerfil } from '../pantallas/PantallaCompletarPerfil.tsx';
 import { PantallaDatos } from '../pantallas/PantallaDatos.tsx';
 import { PantallaEditarOficio } from '../pantallas/PantallaEditarOficio.tsx';
@@ -14,6 +16,7 @@ import { PantallaNoEncontrada } from '../pantallas/PantallaNoEncontrada.tsx';
 import { PantallaOfertas } from '../pantallas/PantallaOfertas.tsx';
 import { PantallaPendiente } from '../pantallas/PantallaPendiente.tsx';
 import { PantallaPerfil } from '../pantallas/PantallaPerfil.tsx';
+import { PantallaPostulaciones } from '../pantallas/PantallaPostulaciones.tsx';
 import { PantallaRecuperar } from '../pantallas/PantallaRecuperar.tsx';
 import { MisOficios } from '../publicaciones/MisOficios.tsx';
 import { GuardiaSesion, RequiereCuenta } from './GuardiaSesion.tsx';
@@ -36,12 +39,7 @@ export const rutas: RouteObject[] = [
           },
           {
             path: 'trabajos',
-            element: (
-              <PantallaPendiente
-                titulo="Mis trabajos"
-                descripcion="Aquí verás tus postulaciones y los trabajos que tengas en curso."
-              />
-            ),
+            element: <PantallaPostulaciones />,
           },
           {
             path: 'oficio',
@@ -49,12 +47,7 @@ export const rutas: RouteObject[] = [
           },
           {
             path: 'chats',
-            element: (
-              <PantallaPendiente
-                titulo="Chats"
-                descripcion="Aquí conversarás con las personas que publican trabajos."
-              />
-            ),
+            element: <PantallaChats rol="trabajador" />,
           },
         ],
       },
@@ -73,12 +66,7 @@ export const rutas: RouteObject[] = [
           },
           {
             path: 'chats',
-            element: (
-              <PantallaPendiente
-                titulo="Chats"
-                descripcion="Aquí conversarás con los trabajadores que postulen."
-              />
-            ),
+            element: <PantallaChats rol="empleador" />,
           },
         ],
       },
@@ -90,6 +78,7 @@ export const rutas: RouteObject[] = [
       {
         element: <RequiereCuenta />,
         children: [
+          { path: '/chats/:id', element: <PantallaChat /> },
           { path: '/contratar/trabajos/nuevo', element: <PantallaEditarTrabajo key="nuevo" /> },
           { path: '/contratar/trabajos/:id/editar', element: <PantallaEditarTrabajo key="editar" /> },
           { path: '/trabajar/oficio/nuevo', element: <PantallaEditarOficio key="nuevo" /> },

@@ -115,6 +115,12 @@ service cloud.firestore {
             'actualizadoEn'])
         && publicacionValida(request.resource.data, 3)
         && fechaValida();
+
+      // Postulaciones. Las escribe solo el servidor, junto con su chat.
+      match /proposals/{workerId} {
+        allow read: if request.auth != null
+          && request.auth.uid in [resource.data.clientId, resource.data.workerId];
+      }
     }
 
     // Oficios publicados: los ve cualquiera, también sin sesión.
@@ -135,6 +141,86 @@ service cloud.firestore {
             'actualizadoEn'])
         && publicacionValida(request.resource.data, 6);
       allow delete: if esDuenio(resource.data.workerId);
+    }
+
+    // Un chat por trabajo y trabajador, con ID "trabajo_trabajador". Lo crea el
+    // servidor al postular. Solo sus dos participantes lo ven.
+    match /chats/{chatId} {
+      function participa(chat) {
+        return request.auth != null && request.auth.uid in chat.participantes;
+      }
+
+      // Con la postulación retirada o el trabajo cancelado, solo se puede leer.
+      function estaAbierto(chat) {
+        return chat.postulacion == 'APPLIED' && chat.trabajoEstado != 'CANCELLED';
+      }
+
+      function refMensaje(id) {
+        return /databases/$(database)/documents/chats/$(chatId)/messages/$(id);
+      }
+
+      function otraPersona() {
+        return resource.data.clientId == request.auth.uid
+          ? resource.data.workerId : resource.data.clientId;
+      }
+
+      function cambiaNoLeidosDe(uid) {
+        return request.resource.data.noLeidos.diff(resource.data.noLeidos)
+          .affectedKeys().hasOnly([uid]);
+      }
+
+      // Cada mensaje nuevo actualiza el resumen y suma uno a los no leídos de la
+      // otra persona. Ambas escrituras van juntas o se rechazan.
+      function registraMensaje() {
+        let nuevo = request.resource.data;
+        let mensaje = getAfter(refMensaje(nuevo.ultimo.id)).data;
+        return estaAbierto(resource.data)
+          && nuevo.diff(resource.data).affectedKeys().hasOnly(['ultimo', 'ultimoEn', 'noLeidos'])
+          && !exists(refMensaje(nuevo.ultimo.id))
+          && nuevo.ultimo == {
+            'id': nuevo.ultimo.id,
+            'autorId': request.auth.uid,
+            'texto': mensaje.texto,
+            'conFoto': mensaje.foto != null
+          }
+          && nuevo.ultimoEn == request.time
+          && cambiaNoLeidosDe(otraPersona())
+          && nuevo.noLeidos[otraPersona()] == resource.data.noLeidos[otraPersona()] + 1;
+      }
+
+      function marcaLeido() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['noLeidos'])
+          && cambiaNoLeidosDe(request.auth.uid)
+          && request.resource.data.noLeidos[request.auth.uid] == 0;
+      }
+
+      allow read: if participa(resource.data);
+      allow update: if participa(resource.data) && (marcaLeido() || registraMensaje());
+
+      // Los mensajes no se editan ni se borran. Los avisos los escribe el servidor.
+      match /messages/{id} {
+        function chatActual() {
+          return get(/databases/$(database)/documents/chats/$(chatId)).data;
+        }
+
+        function mensajeValido() {
+          let datos = request.resource.data;
+          return datos.keys().hasOnly(['autorId', 'tipo', 'texto', 'foto', 'creadoEn'])
+            && datos.autorId == request.auth.uid
+            && datos.tipo == 'mensaje'
+            && esTexto(datos.texto, 0, 1000)
+            && (datos.foto == null || (datos.foto is string && idValido(datos.foto)))
+            && (datos.texto.size() > 0 || datos.foto != null)
+            && datos.creadoEn == request.time;
+        }
+
+        allow read: if participa(chatActual());
+        allow create: if idValido(id)
+          && participa(chatActual())
+          && estaAbierto(chatActual())
+          && mensajeValido()
+          && getAfter(/databases/$(database)/documents/chats/$(chatId)).data.ultimo.id == id;
+      }
     }
 
     match /{document=**} {
