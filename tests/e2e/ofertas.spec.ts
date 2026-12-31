@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { crearCuenta, titulo } from './ayudas.ts';
+import { aprobar, crearCuenta, titulo } from './ayudas.ts';
 
 const enUnaSemana = () => {
   const fecha = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
@@ -33,7 +33,8 @@ test('oferta con fecha, un solo trabajador se la queda y ambos la terminan', asy
   await ana.getByLabel('Descripción').fill('Una pieza de doce metros.');
   await ana.getByLabel('Presupuesto en pesos').fill('80000');
   await ana.getByRole('button', { name: 'Publicar' }).click();
-  await expect(ana.getByRole('status')).toContainText('Trabajo publicado.');
+  await expect(ana.getByRole('status')).toContainText('Trabajo enviado a revisión.');
+  await aprobar(trabajo);
 
   const beto = await (await browser.newContext()).newPage();
   const carla = await (await browser.newContext()).newPage();
@@ -95,6 +96,7 @@ test('contratar directo queda solo entre los dos y se puede cancelar', async ({
   await beto.getByLabel(/en pesos/).fill('20000');
   await beto.getByRole('button', { name: 'Publicar' }).click();
   await expect(beto.getByRole('status')).toBeVisible();
+  await aprobar(`Cerrajería ${codigo}`);
 
   await ana.goto('/contratar/buscar?oficio=Cerrajería&comuna=Macul');
   await ana.getByRole('link', { name: new RegExp(`Contratar a Beto Cerrajero.*${codigo}`) }).click();

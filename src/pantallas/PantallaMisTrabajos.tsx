@@ -8,7 +8,7 @@ import { EnlaceBoton } from '../componentes/EnlaceBoton.tsx';
 import { PideCuenta } from '../componentes/PideCuenta.tsx';
 import { useAvisoDeNavegacion } from '../componentes/useAvisoDeNavegacion.ts';
 import { useSesion } from '../cuentas/contexto.ts';
-import { NOMBRE_ESTADO } from '../publicaciones/estados.ts';
+import { esEditable, NOMBRE_ESTADO } from '../publicaciones/estados.ts';
 import { ListaPublicaciones } from '../publicaciones/ListaPublicaciones.tsx';
 import { TarjetaTrabajo } from '../publicaciones/TarjetaTrabajo.tsx';
 import type { Trabajo } from '../publicaciones/tipos.ts';
@@ -55,14 +55,13 @@ function MisTrabajos({ uid }: { uid: string }) {
         }}
       >
         {(trabajo) => {
-          const abierto = trabajo.status === 'OPEN';
-          const vencido = abierto && trabajo.fecha !== null && trabajo.fecha.getTime() <= ahora;
+          const vencido = esEditable(trabajo.status) && trabajo.fecha !== null && trabajo.fecha.getTime() <= ahora;
           return (
             <TarjetaTrabajo
               trabajo={trabajo}
               etiquetas={[
                 NOMBRE_ESTADO[trabajo.status],
-                ...(vencido ? ['Fecha pasada: ya no se muestra'] : []),
+                ...(vencido ? ['Fecha pasada: edítala para que se muestre'] : []),
               ]}
               acciones={<Acciones trabajo={trabajo} alCancelar={() => setPorCancelar(trabajo)} />}
             />
@@ -75,7 +74,7 @@ function MisTrabajos({ uid }: { uid: string }) {
           detalle={
             porCancelar.status === 'DIRECT_OFFER'
               ? `Avisaremos a la persona que ibas a contratar para "${porCancelar.titulo}" y el chat se cerrará. No se puede deshacer.`
-              : `"${porCancelar.titulo}" dejará de verse en Ofertas. Avisaremos a quienes postularon y sus chats se cerrarán. No se puede deshacer.`
+              : `"${porCancelar.titulo}" no se verá en Ofertas. Avisaremos a quienes postularon y sus chats se cerrarán. No se puede deshacer.`
           }
           textoConfirmar="Sí, cancelar trabajo"
           accion={() => publicaciones.cancelarTrabajo(porCancelar.id)}
@@ -108,7 +107,7 @@ function Acciones({ trabajo, alCancelar }: PropsAcciones) {
       Cancelar
     </Boton>
   );
-  if (status === 'OPEN') {
+  if (esEditable(status)) {
     return (
       <div className="flex flex-1 flex-col gap-2">
         <VerPostulantes trabajo={trabajo} />

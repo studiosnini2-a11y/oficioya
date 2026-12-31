@@ -191,6 +191,7 @@ describe('enviar mensajes', () => {
     ['retirada la postulación', { postulacion: 'WITHDRAWN' }],
     ['elegida otra persona', { postulacion: 'NOT_SELECTED', trabajoEstado: 'IN_PROGRESS' }],
     ['cancelado el trabajo', { trabajoEstado: 'CANCELLED' }],
+    ['dada de baja la publicación', { trabajoEstado: 'TAKEN_DOWN' }],
     ['cancelada la contratación', { postulacion: 'INVITED', trabajoEstado: 'CANCELLED' }],
   ])('%s, se lee pero no se escribe', async (_caso, cambio) => {
     await preparar(CHAT, chatCon(cambio));
@@ -203,6 +204,7 @@ describe('enviar mensajes', () => {
 
 describe('oferta y avance', () => {
   it.each([
+    ['con la publicación en revisión', { trabajoEstado: 'PENDING_REVIEW' }],
     ['en una contratación directa', { postulacion: 'INVITED', trabajoEstado: 'DIRECT_OFFER' }],
     ['con el trabajo en curso', { postulacion: 'ACCEPTED', trabajoEstado: 'IN_PROGRESS' }],
     ['con el trabajo realizado', { postulacion: 'ACCEPTED', trabajoEstado: 'COMPLETED' }],

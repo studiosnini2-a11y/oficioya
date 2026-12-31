@@ -5,7 +5,9 @@ import { guardarAviso, refChat } from './chats.ts';
 import {
   camposOferta,
   crearOferta,
+  EN_REVISION,
   estaDisponible,
+  estaEnRevision,
   estaPorAcordar,
   leerFecha,
   textoOferta,
@@ -28,6 +30,7 @@ export const enviarOferta = onCall(async (peticion) => {
     if (!trabajo || !actual || trabajo.clientId !== uid) {
       throw new HttpsError('not-found', 'No encontramos ese trabajo.');
     }
+    if (estaEnRevision(trabajo.status)) throw new HttpsError('failed-precondition', EN_REVISION);
     if (!estaPorAcordar(trabajo.status)) {
       throw new HttpsError('failed-precondition', 'Este trabajo ya no recibe ofertas.');
     }

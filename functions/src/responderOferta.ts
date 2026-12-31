@@ -2,7 +2,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { z } from 'zod';
 import { guardarAviso, refChat, refPostulacion } from './chats.ts';
-import { estaDisponible, estaPorAcordar } from './ofertas.ts';
+import { EN_REVISION, estaDisponible, estaEnRevision, estaPorAcordar } from './ofertas.ts';
 import { idFirestore, leerDatos } from './peticion.ts';
 
 const esquema = z.object({ trabajoId: idFirestore, ofertaId: idFirestore, acepta: z.boolean() });
@@ -35,7 +35,12 @@ export const responderOferta = onCall(async (peticion) => {
     if (oferta.estado !== 'SENT') {
       throw new HttpsError('failed-precondition', 'Ya respondiste esta oferta.');
     }
-    if (!estaPorAcordar(trabajo.status) || !estaDisponible(actual.postulacion)) {
+    // Sin aprobación no se acepta. Rechazar la oferta se puede siempre.
+    if (acepta && estaEnRevision(trabajo.status)) {
+      throw new HttpsError('failed-precondition', EN_REVISION);
+    }
+    const sigueVigente = estaPorAcordar(trabajo.status) || estaEnRevision(trabajo.status);
+    if (!sigueVigente || !estaDisponible(actual.postulacion)) {
       throw new HttpsError('failed-precondition', 'Este trabajo ya no está disponible.');
     }
     if (acepta && oferta.fecha.toMillis() <= Date.now()) {

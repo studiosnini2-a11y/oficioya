@@ -18,6 +18,8 @@ const explicacion = z
 
 export const esquemaCancelacion = z.object({ motivo: explicacion });
 
+export const esquemaRevision = z.object({ motivo: explicacion });
+
 export const esquemaReclamo = z.object({
   motivo: z.enum(MOTIVOS, { error: 'Elige un motivo.' }),
   detalle: explicacion,

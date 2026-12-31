@@ -27,6 +27,13 @@ export function leerFecha(milisegundos: number): Timestamp {
 export const estaPorAcordar = (estadoTrabajo: unknown) =>
   estadoTrabajo === 'OPEN' || estadoTrabajo === 'DIRECT_OFFER';
 
+/** Aún no es público: falta que la administración lo apruebe o que su dueño lo corrija. */
+export const estaEnRevision = (estadoTrabajo: unknown) =>
+  estadoTrabajo === 'PENDING_REVIEW' || estadoTrabajo === 'REJECTED';
+
+export const EN_REVISION =
+  'La publicación está en revisión. Podrán seguir cuando la administración la apruebe.';
+
 /** La persona postuló o la contactaron directo, y sigue disponible. */
 export const estaDisponible = (postulacion: unknown) =>
   postulacion === 'APPLIED' || postulacion === 'INVITED';

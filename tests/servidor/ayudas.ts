@@ -56,6 +56,7 @@ export async function persona(conCuenta = true) {
     cancelarEnCurso: httpsCallable(functions, 'cancelarEnCurso'),
     abrirReclamo: httpsCallable(functions, 'abrirReclamo'),
     resolverReclamo: httpsCallable(functions, 'resolverReclamo'),
+    revisar: httpsCallable(functions, 'revisarPublicacion'),
     contratarDirecto: httpsCallable<unknown, { chatId: string }>(functions, 'contratarDirecto'),
   };
 }

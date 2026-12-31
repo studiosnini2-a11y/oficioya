@@ -22,7 +22,9 @@ export function PantallaContratar() {
   if (sesion.tipo !== 'activa') return null;
 
   const { uid } = sesion.usuario;
-  const oficio = lectura.tipo === 'lista' ? lectura.valor : null;
+  const leido = lectura.tipo === 'lista' ? lectura.valor : null;
+  // Quien administra puede leer también los que no están aprobados.
+  const oficio = leido?.status === 'OPEN' ? leido : null;
   return (
     <PaginaSimple volverA="/contratar/buscar" etiquetaVolver="Buscar">
       <h1 className="text-xl font-bold">

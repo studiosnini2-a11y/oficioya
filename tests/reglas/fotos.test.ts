@@ -13,7 +13,9 @@ const ABIERTO = 'trabajos/ana/trabajoAbierto000001';
 const EN_CURSO = 'trabajos/ana/trabajoEnCurso000001';
 const CANCELADO = 'trabajos/ana/trabajoCancelado0001';
 const DIRECTO = 'trabajos/ana/trabajoDirecto000001';
+const EN_REVISION = 'trabajos/ana/trabajoEnRevision001';
 const OFICIO = 'oficios/beto/oficioDeBeto00000001';
+const OFICIO_EN_REVISION = 'oficios/beto/oficioEnRevision0001';
 /** Beto intenta colgarse del trabajo de Ana desde su propia carpeta. */
 const AJENO = 'trabajos/beto/trabajoAbierto000001';
 
@@ -43,7 +45,10 @@ beforeAll(async () => {
       status: 'IN_PROGRESS',
       workerId: 'beto',
     });
-    await setDoc(doc(db, 'services/oficioDeBeto00000001'), { workerId: 'beto', fotos: [FOTO] });
+    await setDoc(doc(db, 'jobs/trabajoEnRevision001'), { ...trabajo, status: 'PENDING_REVIEW' });
+    const oficio = { workerId: 'beto', fotos: [FOTO] };
+    await setDoc(doc(db, 'services/oficioDeBeto00000001'), { ...oficio, status: 'OPEN' });
+    await setDoc(doc(db, 'services/oficioEnRevision0001'), { ...oficio, status: 'PENDING_REVIEW' });
     await setDoc(doc(db, 'admins/eva'), {});
     await setDoc(doc(db, 'jobs/trabajoReclamo000001'), {
       ...trabajo,
@@ -62,7 +67,7 @@ beforeAll(async () => {
       participantes: ['ana', 'dani'],
       postulacion: 'WITHDRAWN',
     });
-    const rutas = [ABIERTO, EN_CURSO, EN_RECLAMO, CANCELADO, DIRECTO, OFICIO, AJENO].flatMap((carpeta) => [
+    const rutas = [ABIERTO, EN_CURSO, EN_RECLAMO, CANCELADO, DIRECTO, EN_REVISION, OFICIO, OFICIO_EN_REVISION, AJENO].flatMap((carpeta) => [
       `${carpeta}/${FOTO}`,
       `${carpeta}/${SIN_PUBLICAR}`,
     ]);
@@ -120,6 +125,16 @@ describe('ver fotos', () => {
     await assertFails(subir(como('eva'), `${CHAT_EN_RECLAMO}/eva/fotoNueva00000000001`));
   });
 
+  it.each([
+    ['trabajo', EN_REVISION, 'ana'],
+    ['oficio', OFICIO_EN_REVISION, 'beto'],
+  ])('las de un %s en revisión, solo su dueño y la administración', async (_c, carpeta, dueno) => {
+    await assertSucceeds(leer(como(dueno), `${carpeta}/${FOTO}`));
+    await assertSucceeds(leer(como('eva'), `${carpeta}/${FOTO}`));
+    await assertFails(leer(como('carla'), `${carpeta}/${FOTO}`));
+    await assertFails(leer(visita(), `${carpeta}/${FOTO}`));
+  });
+
   it('la de perfil pide sesión', async () => {
     await assertSucceeds(leer(como('beto'), `perfiles/ana/${FOTO}`));
     await assertFails(leer(visita(), `perfiles/ana/${FOTO}`));
@@ -153,6 +168,27 @@ describe.each([
     await assertFails(subir(como('ana'), ruta, contenido, 'image/svg+xml'));
     await assertFails(subir(como('ana'), ruta, new Uint8Array(2 * 1024 * 1024 + 1)));
     await assertFails(subir(como('ana'), `${carpeta}/nombre-raro.jpg`));
+  });
+});
+
+describe('una foto ya publicada no se cambia por otra', () => {
+  it.each([
+    ['trabajo', ABIERTO, 'ana'],
+    ['oficio', OFICIO, 'beto'],
+  ])('en un %s', async (_caso, carpeta, dueno) => {
+    await assertFails(deleteObject(ref(como(dueno), `${carpeta}/${FOTO}`)));
+    await assertSucceeds(deleteObject(ref(como(dueno), `${carpeta}/${SIN_PUBLICAR}`)));
+  });
+
+  it('ni se sube después una que se dejó anotada y faltaba', async () => {
+    await entorno.withSecurityRulesDisabled((admin) =>
+      setDoc(doc(admin.firestore(), 'jobs/trabajoSinFoto000001'), {
+        clientId: 'ana',
+        fotos: [FOTO],
+        status: 'OPEN',
+      }),
+    );
+    await assertFails(subir(como('ana'), `trabajos/ana/trabajoSinFoto000001/${FOTO}`));
   });
 });
 

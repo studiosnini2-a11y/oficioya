@@ -5,9 +5,11 @@ import { Campo } from '../componentes/Campo.tsx';
 import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
 import { carpetaTrabajo } from '../fotos/rutas.ts';
+import { esEditable } from '../publicaciones/estados.ts';
 import { esquemaTrabajo, MAXIMO_FOTOS } from '../publicaciones/esquemas.ts';
 import { paraCampoFecha } from '../publicaciones/formato.ts';
 import { FormularioPublicacion } from '../publicaciones/FormularioPublicacion.tsx';
+import { NOTA_REVISION } from '../publicaciones/textos.ts';
 import { usePublicacion } from '../publicaciones/usePublicacion.ts';
 import { useServicios } from '../servicios/contexto.ts';
 
@@ -25,7 +27,7 @@ export function PantallaEditarTrabajo() {
 
   const { uid } = sesion.usuario;
   const trabajo = lectura.tipo === 'lista' ? lectura.valor : null;
-  const sePuedeEditar = !id || (trabajo?.clientId === uid && trabajo.status === 'OPEN');
+  const sePuedeEditar = !id || (trabajo?.clientId === uid && esEditable(trabajo.status));
 
   return (
     <PaginaSimple volverA={LISTADO} etiquetaVolver="Mis trabajos">
@@ -46,6 +48,7 @@ export function PantallaEditarTrabajo() {
           esquema={esquemaTrabajo}
           inicial={trabajo}
           comunaSugerida={sesion.perfil.comuna}
+          nota={id ? NOTA_REVISION.edicion : NOTA_REVISION.nueva}
           textos={{
             ejemploTitulo: 'Por ejemplo: Reparar enchufe de la cocina.',
             ayudaDescripcion: 'No escribas tu dirección ni tu teléfono: esto lo ve cualquiera.',
@@ -71,7 +74,7 @@ export function PantallaEditarTrabajo() {
           alGuardar={() =>
             navegar(LISTADO, {
               replace: true,
-              state: { aviso: id ? 'Cambios guardados.' : 'Trabajo publicado.' },
+              state: { aviso: id ? 'Cambios enviados a revisión.' : 'Trabajo enviado a revisión.' },
             })
           }
         />

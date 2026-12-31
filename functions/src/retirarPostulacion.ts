@@ -1,6 +1,7 @@
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { guardarAviso, refChat, refPostulacion } from './chats.ts';
+import { estaEnRevision } from './ofertas.ts';
 import { leerPeticion } from './peticion.ts';
 
 /** Retira la postulación propia. No toca las de otras personas ni el trabajo. */
@@ -17,7 +18,7 @@ export const retirarPostulacion = onCall(async (peticion) => {
       throw new HttpsError('not-found', 'No encontramos esa postulación.');
     }
     if (actual.postulacion === 'WITHDRAWN') return;
-    if (trabajo.status !== 'OPEN') {
+    if (trabajo.status !== 'OPEN' && !estaEnRevision(trabajo.status)) {
       throw new HttpsError('failed-precondition', 'Esta postulación ya no se puede retirar.');
     }
     const aviso = guardarAviso(transaccion, chat, {

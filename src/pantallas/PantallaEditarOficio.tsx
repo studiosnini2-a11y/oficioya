@@ -4,8 +4,10 @@ import { Aviso } from '../componentes/Aviso.tsx';
 import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
 import { carpetaOficio } from '../fotos/rutas.ts';
+import { esEditable } from '../publicaciones/estados.ts';
 import { esquemaOficio, MAXIMO_FOTOS } from '../publicaciones/esquemas.ts';
 import { FormularioPublicacion } from '../publicaciones/FormularioPublicacion.tsx';
+import { NOTA_REVISION } from '../publicaciones/textos.ts';
 import { usePublicacion } from '../publicaciones/usePublicacion.ts';
 import { useServicios } from '../servicios/contexto.ts';
 
@@ -23,7 +25,7 @@ export function PantallaEditarOficio() {
 
   const { uid } = sesion.usuario;
   const oficio = lectura.tipo === 'lista' ? lectura.valor : null;
-  const sePuedeEditar = !id || oficio?.workerId === uid;
+  const sePuedeEditar = !id || (oficio?.workerId === uid && esEditable(oficio.status));
 
   return (
     <PaginaSimple volverA={LISTADO} etiquetaVolver="Mi oficio">
@@ -36,7 +38,7 @@ export function PantallaEditarOficio() {
       )}
       {lectura.tipo === 'lista' && !sePuedeEditar && (
         <div className="mt-4">
-          <Aviso tipo="error">Este oficio no existe o no es tuyo.</Aviso>
+          <Aviso tipo="error">Este oficio no existe o ya no se puede editar.</Aviso>
         </div>
       )}
       {lectura.tipo === 'lista' && sePuedeEditar && (
@@ -44,6 +46,7 @@ export function PantallaEditarOficio() {
           esquema={esquemaOficio}
           inicial={oficio}
           comunaSugerida={sesion.perfil.comuna}
+          nota={id ? NOTA_REVISION.edicion : NOTA_REVISION.nueva}
           textos={{
             ejemploTitulo: 'Por ejemplo: Gasfitería a domicilio.',
             ayudaDescripcion:
@@ -60,7 +63,7 @@ export function PantallaEditarOficio() {
           alGuardar={() =>
             navegar(LISTADO, {
               replace: true,
-              state: { aviso: id ? 'Cambios guardados.' : 'Oficio publicado.' },
+              state: { aviso: id ? 'Cambios enviados a revisión.' : 'Oficio enviado a revisión.' },
             })
           }
         />

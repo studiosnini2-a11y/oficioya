@@ -197,7 +197,7 @@ describe('panel de administración', () => {
 
   it('con permiso, aparece en Mi cuenta y lista los reclamos', async () => {
     abrir('/perfil', { reclamos: { esAdministracion, listar: async () => pagina(RECLAMO) } });
-    await userEvent.click(await screen.findByRole('link', { name: /Administración/ }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Administración: reclamos' }));
     expect(await screen.findByRole('article', { name: 'Reparar enchufe' })).toHaveTextContent(
       'No llegó',
     );

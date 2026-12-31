@@ -15,7 +15,7 @@ interface Props<T> {
   children: (errores: ErroresCampos) => ReactNode;
 }
 
-/** Valida, envía y muestra el error. Lo usan cancelar, reclamar y resolver. */
+/** Valida, envía y muestra el error. Lo usan cancelar, reclamar, resolver y revisar publicaciones. */
 export function FormularioProblema<T>(props: Props<T>) {
   const { esquema, textoEnviar, enviar: guardar, alTerminar, alVolver, children } = props;
   const { enviando, error, enviar } = useEnvio();

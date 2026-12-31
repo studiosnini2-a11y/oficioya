@@ -93,9 +93,21 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    // Trabajos. Al publicar, el estado solo puede ser OPEN; después lo cambia
-    // únicamente el servidor, que también crea las contrataciones directas
-    // (DIRECT_OFFER). Nadie los borra: se cancelan.
+    // Trabajos y oficios se publican recién cuando la administración los aprueba:
+    // al crearlos o editarlos quedan PENDING_REVIEW. Aprobar (OPEN), rechazar
+    // (REJECTED) y dar de baja (TAKEN_DOWN) lo hace solo el servidor.
+    function esModerable(estado) {
+      return estado in ['PENDING_REVIEW', 'OPEN', 'REJECTED', 'TAKEN_DOWN'];
+    }
+
+    // Lo dado de baja no se edita: es definitivo.
+    function esEditable(estado) {
+      return estado in ['PENDING_REVIEW', 'OPEN', 'REJECTED'];
+    }
+
+    // Trabajos. El servidor lleva los demás estados y crea las contrataciones
+    // directas (DIRECT_OFFER), que no se revisan porque nunca son públicas.
+    // Nadie los borra: se cancelan.
     match /jobs/{id} {
       function esParte() {
         return request.auth != null
@@ -108,25 +120,28 @@ service cloud.firestore {
         return fecha == null || (fecha is timestamp && fecha > request.time);
       }
 
-      // La administración ve el trabajo solo mientras tiene un reclamo abierto.
+      // La administración ve lo que revisa y, desde que hay un acuerdo, solo
+      // los trabajos con un reclamo abierto.
       allow get: if resource == null || resource.data.status == 'OPEN' || esParte()
-        || (resource.data.status == 'DISPUTED' && esAdmin());
+        || ((esModerable(resource.data.status) || resource.data.status == 'DISPUTED') && esAdmin());
       allow list: if request.query.limit <= 50
-        && (resource.data.status == 'OPEN' || esParte());
+        && (resource.data.status == 'OPEN' || esParte()
+          || (esModerable(resource.data.status) && esAdmin()));
       allow create: if idValido(id)
         && request.resource.data.keys().hasOnly(['clientId', 'nombre', 'titulo', 'descripcion',
           'categoria', 'comuna', 'monto', 'fecha', 'fotos', 'status', 'creadoEn', 'actualizadoEn'])
         && esDuenio(request.resource.data.clientId)
-        && request.resource.data.status == 'OPEN'
+        && request.resource.data.status == 'PENDING_REVIEW'
         && request.resource.data.creadoEn == request.time
         && publicacionValida(request.resource.data, 3)
         && fechaValida()
         && request.resource.data.nombre == perfilPropio().nombre;
       allow update: if esDuenio(resource.data.clientId)
-        && resource.data.status == 'OPEN'
+        && esEditable(resource.data.status)
+        && request.resource.data.status == 'PENDING_REVIEW'
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['titulo', 'descripcion', 'categoria', 'comuna', 'monto', 'fecha', 'fotos',
-            'actualizadoEn'])
+            'status', 'actualizadoEn'])
         && publicacionValida(request.resource.data, 3)
         && fechaValida();
 
@@ -137,22 +152,30 @@ service cloud.firestore {
       }
     }
 
-    // Oficios publicados: los ve cualquiera, también sin sesión.
+    // Oficios: los aprobados los ve cualquiera, también sin sesión.
     match /services/{id} {
-      allow get: if true;
-      allow list: if request.query.limit <= 50;
+      function puedeVer() {
+        return resource.data.status == 'OPEN' || esDuenio(resource.data.workerId) || esAdmin();
+      }
+
+      allow get: if resource == null || puedeVer();
+      allow list: if request.query.limit <= 50 && puedeVer();
       allow create: if idValido(id)
         && request.resource.data.keys().hasOnly(['workerId', 'nombre', 'foto', 'titulo',
-          'descripcion', 'categoria', 'comuna', 'monto', 'fotos', 'creadoEn', 'actualizadoEn'])
+          'descripcion', 'categoria', 'comuna', 'monto', 'fotos', 'status', 'creadoEn',
+          'actualizadoEn'])
         && esDuenio(request.resource.data.workerId)
+        && request.resource.data.status == 'PENDING_REVIEW'
         && request.resource.data.creadoEn == request.time
         && publicacionValida(request.resource.data, 6)
         && request.resource.data.nombre == perfilPropio().nombre
         && request.resource.data.foto == perfilPropio().get('foto', null);
       allow update: if esDuenio(resource.data.workerId)
+        && esEditable(resource.data.status)
+        && request.resource.data.status == 'PENDING_REVIEW'
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['titulo', 'descripcion', 'categoria', 'comuna', 'monto', 'fotos',
-            'actualizadoEn'])
+            'status', 'actualizadoEn'])
         && publicacionValida(request.resource.data, 6);
       allow delete: if esDuenio(resource.data.workerId);
     }
@@ -170,11 +193,11 @@ service cloud.firestore {
         return chat.trabajoEstado == 'DISPUTED' && chat.postulacion == 'ACCEPTED' && esAdmin();
       }
 
-      // Si la persona se retiró o eligieron a otra, o si el trabajo se canceló,
-      // solo se puede leer.
+      // Si la persona se retiró o eligieron a otra, o si el trabajo se canceló o
+      // se dio de baja, solo se puede leer.
       function estaAbierto(chat) {
         return chat.postulacion in ['APPLIED', 'INVITED', 'ACCEPTED']
-          && chat.trabajoEstado != 'CANCELLED';
+          && !(chat.trabajoEstado in ['CANCELLED', 'TAKEN_DOWN']);
       }
 
       function refMensaje(id) {

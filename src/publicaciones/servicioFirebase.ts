@@ -33,12 +33,16 @@ const comunes = {
   comuna: z.string(),
   monto: z.number(),
   fotos: z.array(z.string()),
+  motivoRevision: z.string().nullable().default(null),
+  actualizadoEn: z.instanceof(Timestamp).transform((f) => f.toDate()),
 };
+
+const ESTADOS_REVISION = ['PENDING_REVIEW', 'OPEN', 'REJECTED', 'TAKEN_DOWN'] as const;
 
 const documentoTrabajo = z.object({
   ...comunes,
   clientId: z.string(),
-  status: z.enum(['OPEN', 'DIRECT_OFFER', 'IN_PROGRESS', 'DISPUTED', 'COMPLETED', 'CANCELLED']),
+  status: z.enum([...ESTADOS_REVISION, 'DIRECT_OFFER', 'IN_PROGRESS', 'DISPUTED', 'COMPLETED', 'CANCELLED']),
   workerId: z.string().nullable().default(null),
   acuerdo: z
     .object({ monto: z.number(), fecha: z.instanceof(Timestamp).transform((f) => f.toDate()) })
@@ -53,6 +57,7 @@ const documentoTrabajo = z.object({
 const documentoOficio = z.object({
   ...comunes,
   workerId: z.string(),
+  status: z.enum(ESTADOS_REVISION),
   foto: z.string().nullable(),
 });
 
@@ -77,6 +82,8 @@ export function crearServicioPublicaciones(
   const contratar = httpsCallable<object, { chatId: string }>(functions, 'contratarDirecto', {
     timeout: 20_000,
   });
+
+  const revisar = httpsCallable(functions, 'revisarPublicacion', { timeout: 20_000 });
 
   /** Más nuevos primero, de a una página. */
   async function pedirPagina<T>(
@@ -104,8 +111,13 @@ export function crearServicioPublicaciones(
     };
   }
 
+  /** null si no existe o si esta persona no puede verla, por ejemplo porque está en revisión. */
   async function leer<T>(coleccion: Coleccion, esquema: z.ZodType<T>, id: string) {
-    const documento = await getDocFromServer(doc(db, coleccion, id));
+    const documento = await getDocFromServer(doc(db, coleccion, id)).catch((error: unknown) => {
+      if (codigoDeError(error) === 'permission-denied') return null;
+      throw error;
+    });
+    if (!documento) return null;
     return documento.exists() ? { ...esquema.parse(documento.data()), id } : null;
   }
 
@@ -138,7 +150,8 @@ export function crearServicioPublicaciones(
   }
 
   /**
-   * Crea la publicación o, si ya existe, cambia sus datos. La transacción
+   * Crea la publicación o, si ya existe, cambia sus datos. En ambos casos queda
+   * en revisión: solo el servidor la hace pública. La transacción
    * falla sin internet en vez de quedar esperando.
    */
   async function guardar(
@@ -156,7 +169,12 @@ export function crearServicioPublicaciones(
           transaccion.get(ref),
           transaccion.get(doc(db, 'users', uid)),
         ]);
-        const cambios = { ...datos, fotos: ids, actualizadoEn: serverTimestamp() };
+        const cambios = {
+          ...datos,
+          fotos: ids,
+          status: 'PENDING_REVIEW',
+          actualizadoEn: serverTimestamp(),
+        };
         if (actual.exists()) {
           transaccion.update(ref, cambios);
         } else {
@@ -194,7 +212,7 @@ export function crearServicioPublicaciones(
         { uid, id, carpeta: carpetaTrabajo({ clientId: uid, id }) },
         datos,
         fotos,
-        () => ({ clientId: uid, status: 'OPEN' }),
+        () => ({ clientId: uid }),
       ),
     async cancelarTrabajo(id) {
       await cancelar({ trabajoId: id });
@@ -223,7 +241,11 @@ export function crearServicioPublicaciones(
       }
     },
 
-    buscarOficios: (filtro) => pedirPagina('services', documentoOficio, condicionesDeFiltro(filtro)),
+    buscarOficios: (filtro) =>
+      pedirPagina('services', documentoOficio, [
+        where('status', '==', 'OPEN'),
+        ...condicionesDeFiltro(filtro),
+      ]),
     misOficios: (uid) => pedirPagina('services', documentoOficio, [where('workerId', '==', uid)]),
     leerOficio: (id) => leer('services', documentoOficio, id),
     guardarOficio: (uid, id, datos, fotos) =>
@@ -238,5 +260,14 @@ export function crearServicioPublicaciones(
       runTransaction(db, async (transaccion) => {
         transaccion.delete(doc(db, 'services', id));
       }),
+
+    trabajosPorEstado: (estado) =>
+      pedirPagina('jobs', documentoTrabajo, [where('status', '==', estado)]),
+    oficiosPorEstado: (estado) =>
+      pedirPagina('services', documentoOficio, [where('status', '==', estado)]),
+    async revisar(tipo, id, decision) {
+      const { leida, ...datos } = { leida: undefined, ...decision };
+      await revisar({ tipo, id, ...datos, ...(leida && { version: leida.getTime() }) });
+    },
   };
 }

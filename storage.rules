@@ -23,6 +23,14 @@ service firebase.storage {
         && request.resource.size <= 2 * 1024 * 1024;
     }
 
+    // Una foto que ya está en su publicación no se puede borrar ni volver a subir
+    // con el mismo ID: así nadie la cambia por otra después de la aprobación.
+    // Las que se quitan al editar las borra el servidor.
+    function estaEnUso(coleccion, id, foto) {
+      return firestore.exists(/databases/(default)/documents/$(coleccion)/$(id))
+        && foto in firestore.get(/databases/(default)/documents/$(coleccion)/$(id)).data.fotos;
+    }
+
     match /perfiles/{uid}/{foto} {
       allow get: if request.auth != null;
       allow create: if esDuenio(uid) && fotoNueva(foto);
@@ -37,23 +45,26 @@ service firebase.storage {
           && foto in trabajo.fotos
           && (trabajo.status == 'OPEN'
             || (request.auth != null && trabajo.get('workerId', null) == request.auth.uid)
-            || (trabajo.status == 'DISPUTED' && esAdmin()));
+            || (trabajo.status in ['PENDING_REVIEW', 'REJECTED', 'TAKEN_DOWN', 'DISPUTED']
+              && esAdmin()));
       }
 
       allow get: if esDuenio(uid) || esVisible();
-      allow create: if esDuenio(uid) && fotoNueva(foto);
-      allow delete: if esDuenio(uid);
+      allow create: if esDuenio(uid) && fotoNueva(foto) && !estaEnUso('jobs', id, foto);
+      allow delete: if esDuenio(uid) && !estaEnUso('jobs', id, foto);
     }
 
     match /oficios/{uid}/{id}/{foto} {
       function esVisible() {
         let oficio = firestore.get(/databases/(default)/documents/services/$(id)).data;
-        return oficio.workerId == uid && foto in oficio.fotos;
+        return oficio.workerId == uid
+          && foto in oficio.fotos
+          && (oficio.status == 'OPEN' || esAdmin());
       }
 
       allow get: if esDuenio(uid) || esVisible();
-      allow create: if esDuenio(uid) && fotoNueva(foto);
-      allow delete: if esDuenio(uid);
+      allow create: if esDuenio(uid) && fotoNueva(foto) && !estaEnUso('services', id, foto);
+      allow delete: if esDuenio(uid) && !estaEnUso('services', id, foto);
     }
 
     // Fotos de un chat: las ven sus dos participantes. Una vez enviadas no se
@@ -76,7 +87,7 @@ service firebase.storage {
         && fotoNueva(foto)
         && uid in chat().participantes
         && chat().postulacion in ['APPLIED', 'INVITED', 'ACCEPTED']
-        && chat().trabajoEstado != 'CANCELLED';
+        && !(chat().trabajoEstado in ['CANCELLED', 'TAKEN_DOWN']);
     }
 
     match /{allPaths=**} {

@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
 import { sinScriptDeGoogle } from './sinGoogle.ts';
 
 export const CLAVE = 'clave-ficticia-1';
@@ -34,6 +36,27 @@ export async function crearCuenta(page: Page, nombre: string, comuna: string) {
   await escribirAcceso(page, correo, CLAVE, 'Registrarme');
   await completarPerfil(page, nombre, comuna, '9 1111 1111');
   return correo;
+}
+
+/**
+ * Aprueba lo que está en revisión con ese título, sin pasar por el panel. El
+ * panel se prueba en revision.spec.ts. Playwright corre dentro de los
+ * emuladores, así que esto nunca llega a un proyecto real.
+ */
+export async function aprobar(nombre: string) {
+  if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error('Faltan los emuladores');
+  if (getApps().length === 0) initializeApp({ projectId: 'demo-oficioya' });
+  let aprobadas = 0;
+  for (const coleccion of ['jobs', 'services']) {
+    const { docs } = await getFirestore()
+      .collection(coleccion)
+      .where('titulo', '==', nombre)
+      .where('status', '==', 'PENDING_REVIEW')
+      .get();
+    await Promise.all(docs.map(({ ref }) => ref.update({ status: 'OPEN' })));
+    aprobadas += docs.length;
+  }
+  expect(aprobadas).toBe(1);
 }
 
 /** Dibuja una foto de un solo color, del tamaño que saca un celular. */

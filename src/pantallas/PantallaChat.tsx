@@ -16,6 +16,7 @@ import { useSesion } from '../cuentas/contexto.ts';
 import { codigoDeError, mensajeDeError } from '../cuentas/errores.ts';
 import { Avatar } from '../fotos/Avatar.tsx';
 import { PanelAvance } from '../ofertas/PanelAvance.tsx';
+import { estaEnRevision } from '../publicaciones/estados.ts';
 import { BotonProblema } from '../reclamos/BotonProblema.tsx';
 import { useServicios } from '../servicios/contexto.ts';
 
@@ -88,7 +89,10 @@ function Conversacion({ chat, uid }: { chat: Chat; uid: string }) {
           </div>
           {!cierre && (
             <div className="flex gap-2">
-              <VerPublicacion trabajoId={chat.jobId} titulo={chat.titulo} />
+              {/* Mientras se revisa, solo la ve quien la publicó. */}
+              {!(soyTrabajador && estaEnRevision(chat.trabajoEstado)) && (
+                <VerPublicacion trabajoId={chat.jobId} titulo={chat.titulo} />
+              )}
               {soyTrabajador && chat.postulacion === 'APPLIED' && <BotonRetirar chat={chat} />}
             </div>
           )}

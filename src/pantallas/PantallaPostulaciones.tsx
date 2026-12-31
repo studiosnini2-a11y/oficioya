@@ -9,6 +9,7 @@ import { avanceDe, type Avance } from '../ofertas/avance.ts';
 import { formatoFecha, formatoPesos } from '../publicaciones/formato.ts';
 
 const ETIQUETA: Record<Avance, string> = {
+  enRevision: 'Publicación en revisión',
   sinOferta: 'Postulado',
   ofertaEnviada: 'Oferta por responder',
   ofertaRechazada: 'Oferta rechazada',

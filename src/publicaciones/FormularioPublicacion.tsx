@@ -18,6 +18,8 @@ interface Props<T> {
   /** El oficio ya está decidido: se muestra, pero no se elige. */
   categoriaFija?: string;
   textoEnviar?: string;
+  /** Qué pasará al enviarlo. Se lee antes del botón. */
+  nota?: string;
   textos: {
     ejemploTitulo: string;
     ayudaDescripcion: string;
@@ -33,7 +35,7 @@ interface Props<T> {
 }
 
 export function FormularioPublicacion<T>(props: Props<T>) {
-  const { esquema, inicial, comunaSugerida, categoriaFija, textos, fotos, extra } = props;
+  const { esquema, inicial, comunaSugerida, categoriaFija, nota, textos, fotos, extra } = props;
   const { textoEnviar = inicial ? 'Guardar cambios' : 'Publicar', guardar, alGuardar } = props;
   const { enviando, error, enviar } = useEnvio();
   const [errores, setErrores] = useState<ErroresCampos>({});
@@ -122,6 +124,7 @@ export function FormularioPublicacion<T>(props: Props<T>) {
         alCambiar={setElegidas}
         desactivado={enviando}
       />
+      {nota && <p className="rounded-lg bg-panel px-3 py-2 text-sm">{nota}</p>}
       {error && <Aviso tipo="error">{error}</Aviso>}
       <Boton type="submit" disabled={enviando}>
         {enviando ? 'Guardando…' : textoEnviar}

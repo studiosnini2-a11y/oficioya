@@ -17,6 +17,19 @@ export function PanelAvance({ chat, uid }: { chat: Chat; uid: string }) {
   const { nombre } = otraPersona(chat, uid);
   const avance = avanceDe(chat);
 
+  if (avance === 'enRevision') {
+    const rechazada = chat.trabajoEstado === 'REJECTED';
+    return (
+      <Marco titulo={rechazada ? 'Publicación rechazada' : 'Publicación en revisión'} oferta={oferta}>
+        <p className="text-sm text-suave">
+          Pueden seguir conversando.{' '}
+          {rechazada && soyEmpleador
+            ? 'Para ofertar, corrige la publicación en Mis trabajos y espera su aprobación.'
+            : 'Las ofertas se pueden enviar y aceptar cuando la publicación esté aprobada.'}
+        </p>
+      </Marco>
+    );
+  }
   if (avance === 'sinOferta' || !oferta) {
     return soyEmpleador ? <BotonOferta chat={chat} texto="Enviar oferta" /> : null;
   }
@@ -83,7 +96,7 @@ export function PanelAvance({ chat, uid }: { chat: Chat; uid: string }) {
 
 interface PropsMarco {
   titulo: string;
-  oferta: Oferta;
+  oferta: Oferta | null;
   children?: ReactNode;
 }
 
@@ -92,10 +105,12 @@ function Marco({ titulo, oferta, children }: PropsMarco) {
     <div role="group" aria-label="Avance del trabajo" className="flex flex-col gap-2 rounded-lg bg-exito-claro p-3">
       <div aria-live="polite">
         <p className="font-semibold text-exito wrap-anywhere">{titulo}</p>
-        <p>
-          <span className="font-bold">{formatoPesos(oferta.monto)}</span> ·{' '}
-          {formatoFecha(oferta.fecha)}
-        </p>
+        {oferta && (
+          <p>
+            <span className="font-bold">{formatoPesos(oferta.monto)}</span> ·{' '}
+            {formatoFecha(oferta.fecha)}
+          </p>
+        )}
       </div>
       {children}
     </div>

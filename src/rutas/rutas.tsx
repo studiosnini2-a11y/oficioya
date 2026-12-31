@@ -22,6 +22,7 @@ import { PantallaPostulaciones } from '../pantallas/PantallaPostulaciones.tsx';
 import { PantallaReclamo } from '../pantallas/PantallaReclamo.tsx';
 import { PantallaReclamos } from '../pantallas/PantallaReclamos.tsx';
 import { PantallaRecuperar } from '../pantallas/PantallaRecuperar.tsx';
+import { PantallaRevision } from '../pantallas/PantallaRevision.tsx';
 import { MisOficios } from '../publicaciones/MisOficios.tsx';
 import { SoloAdministracion } from '../reclamos/SoloAdministracion.tsx';
 import { GuardiaSesion, RequiereCuenta } from './GuardiaSesion.tsx';
@@ -88,6 +89,7 @@ export const rutas: RouteObject[] = [
           {
             element: <SoloAdministracion />,
             children: [
+              { path: '/administracion/publicaciones', element: <PantallaRevision /> },
               { path: '/administracion/reclamos', element: <PantallaReclamos /> },
               { path: '/administracion/reclamos/:id', element: <PantallaReclamo /> },
             ],

@@ -124,7 +124,7 @@ describe('publicar un trabajo', () => {
 
     await userEvent.type(screen.getByLabelText('Presupuesto en pesos'), '30.000');
     await clic('Publicar');
-    expect(await screen.findByRole('status')).toHaveTextContent('Trabajo publicado.');
+    expect(await screen.findByRole('status')).toHaveTextContent('Trabajo enviado a revisión.');
     expect(guardarTrabajo).toHaveBeenCalledWith(
       'ana',
       'id-nuevo',
@@ -144,10 +144,10 @@ describe('publicar un trabajo', () => {
     await userEvent.type(screen.getByLabelText('Presupuesto en pesos'), '30000');
     await clic('Publicar');
     expect(await screen.findByRole('alert')).toHaveTextContent('Revisa tu internet');
-    expect(screen.queryByText('Trabajo publicado.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Trabajo enviado a revisión.')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Título')).toHaveValue('Reparar enchufe');
     await clic('Publicar');
-    await screen.findByText('Trabajo publicado.');
+    await screen.findByText('Trabajo enviado a revisión.');
     const ids = guardarTrabajo.mock.calls.map(([, id]) => id);
     expect(ids[0]).toBe(ids[1]);
   });
@@ -185,6 +185,7 @@ describe('mis trabajos', () => {
   it.each([
     ['ajeno', { clientId: 'beto' }],
     ['cancelado', { status: 'CANCELLED' as const }],
+    ['dado de baja', { status: 'TAKEN_DOWN' as const }],
   ])('no abre para editar un trabajo %s', async (_caso, cambio) => {
     conAna('/contratar/trabajos/x/editar', { leerTrabajo: async () => ({ ...TRABAJO, ...cambio }) });
     expect(await screen.findByRole('alert')).toHaveTextContent('ya no se puede editar');
@@ -202,7 +203,7 @@ describe('oficios', () => {
     expect(await screen.findByLabelText('Tarifa base en pesos')).toHaveValue('30000');
     await clic('Quitar foto 1');
     await clic('Guardar cambios');
-    await screen.findByText('Cambios guardados.');
+    await screen.findByText('Cambios enviados a revisión.');
     expect(guardarOficio).toHaveBeenCalledWith('ana', 'oficio-de-ana', expect.anything(), ['foto-2']);
   });
 

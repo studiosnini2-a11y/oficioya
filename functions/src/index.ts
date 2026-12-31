@@ -13,3 +13,4 @@ export { postular } from './postular.ts';
 export { resolverReclamo } from './resolverReclamo.ts';
 export { responderOferta } from './responderOferta.ts';
 export { retirarPostulacion } from './retirarPostulacion.ts';
+export { revisarPublicacion } from './revisarPublicacion.ts';

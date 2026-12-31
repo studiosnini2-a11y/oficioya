@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import { crearCuenta, titulo } from './ayudas.ts';
+import { aprobar, crearCuenta, titulo } from './ayudas.ts';
 
 const enUnaSemana = () =>
   `${new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10)}T10:30`;
@@ -20,6 +20,7 @@ async function trabajoEnCurso(ana: Page, beto: Page, codigo: string) {
   await beto.getByLabel(/en pesos/).fill('20000');
   await beto.getByRole('button', { name: 'Publicar' }).click();
   await expect(beto.getByRole('status')).toBeVisible();
+  await aprobar(`Pintura ${codigo}`);
 
   await ana.goto('/contratar/buscar?oficio=Pintura&comuna=Macul');
   await ana.getByRole('link', { name: new RegExp(`Contratar a Beto Pintor.*${codigo}`) }).click();

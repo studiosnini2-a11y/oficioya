@@ -1,4 +1,14 @@
-import { LogIn, Scale, Settings, ShieldCheck, Star, User, UserPlus, Wrench } from 'lucide-react';
+import {
+  ClipboardCheck,
+  LogIn,
+  Scale,
+  Settings,
+  ShieldCheck,
+  Star,
+  User,
+  UserPlus,
+  Wrench,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import { BotonCerrarSesion } from '../componentes/BotonCerrarSesion.tsx';
 import { FilaMenu } from '../componentes/FilaMenu.tsx';
@@ -77,10 +87,17 @@ function FilaAdministracion({ uid }: { uid: string }) {
   const lectura = usePublicacion(uid, reclamos.esAdministracion);
   if (lectura.tipo !== 'lista' || !lectura.valor) return null;
   return (
-    <FilaMenu
-      a="/administracion/reclamos"
-      icono={Scale}
-      etiqueta="Administración: reclamos"
-    />
+    <>
+      <FilaMenu
+        a="/administracion/publicaciones"
+        icono={ClipboardCheck}
+        etiqueta="Administración: publicaciones"
+      />
+      <FilaMenu
+        a="/administracion/reclamos"
+        icono={Scale}
+        etiqueta="Administración: reclamos"
+      />
+    </>
   );
 }
