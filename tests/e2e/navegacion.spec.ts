@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { sinScriptDeGoogle } from './sinGoogle.ts';
 
 test('recorre la app sin errores ni desborde horizontal', async ({ page }) => {
   const errores: string[] = [];
@@ -7,12 +8,10 @@ test('recorre la app sin errores ni desborde horizontal', async ({ page }) => {
     if (mensaje.type() === 'error') errores.push(mensaje.text());
   });
 
-  // En celulares, Firebase Auth precarga un script de Google. La prueba no depende de internet.
-  await page.route('https://apis.google.com/**', (peticion) =>
-    peticion.fulfill({ contentType: 'text/javascript', body: '' }),
-  );
+  await sinScriptDeGoogle(page);
 
-  for (const ruta of ['/', '/trabajar', '/contratar', '/perfil', '/ingresar']) {
+  const visitas = ['/', '/trabajar', '/contratar', '/perfil', '/ingresar', '/registro', '/recuperar'];
+  for (const ruta of visitas) {
     await page.goto(ruta);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const desborde = await page.evaluate(

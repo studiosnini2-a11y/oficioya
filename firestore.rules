@@ -4,6 +4,48 @@ rules_version = '2';
 // colección por colección y con sus pruebas en tests/reglas.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function esDuenio(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Perfil visible para personas con sesión. Se pide de a uno (get): nadie
+    // puede descargar la lista completa. El promedio y la verificación los
+    // escribirá solo el servidor, por eso aquí no se aceptan otros campos.
+    match /users/{uid} {
+      function camposValidos() {
+        let datos = request.resource.data;
+        return datos.nombre is string
+          && datos.nombre == datos.nombre.trim()
+          && datos.nombre.size() >= 2
+          && datos.nombre.size() <= 60
+          && datos.comuna is string
+          && datos.comuna.size() >= 2
+          && datos.comuna.size() <= 40
+          && datos.actualizadoEn == request.time;
+      }
+
+      allow get: if request.auth != null;
+      allow create: if esDuenio(uid)
+        && request.resource.data.keys().hasOnly(['nombre', 'comuna', 'creadoEn', 'actualizadoEn'])
+        && request.resource.data.creadoEn == request.time
+        && camposValidos();
+      allow update: if esDuenio(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['nombre', 'comuna', 'actualizadoEn'])
+        && camposValidos();
+    }
+
+    // Datos que solo ve su dueño.
+    match /private/{uid} {
+      allow get: if esDuenio(uid);
+      allow create, update: if esDuenio(uid)
+        && request.resource.data.keys().hasOnly(['telefono', 'actualizadoEn'])
+        && (request.resource.data.telefono == null
+          || (request.resource.data.telefono is string
+            && request.resource.data.telefono.matches('[+]56[2-9][0-9]{8}')))
+        && request.resource.data.actualizadoEn == request.time;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

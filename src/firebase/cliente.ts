@@ -17,6 +17,8 @@ const EMULADOR = { host: '127.0.0.1', auth: 9099, firestore: 8080, storage: 9199
 export function conectarFirebase(entorno: Entorno): ServiciosFirebase {
   const app = initializeApp(entorno.firebase);
   const servicios = { auth: getAuth(app), db: getFirestore(app), storage: getStorage(app) };
+  // Idioma de los correos y ventanas que envía Firebase.
+  servicios.auth.languageCode = 'es';
 
   if (entorno.nombre === 'local') {
     connectAuthEmulator(servicios.auth, `http://${EMULADOR.host}:${EMULADOR.auth}`, {

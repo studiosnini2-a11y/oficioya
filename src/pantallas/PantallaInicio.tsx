@@ -1,12 +1,19 @@
 import { House, Wrench } from 'lucide-react';
+import { Navigate } from 'react-router';
+import { AvisoInvitado } from '../componentes/AvisoInvitado.tsx';
 import { Encabezado } from '../componentes/Encabezado.tsx';
 import { Pagina } from '../componentes/Pagina.tsx';
 import { TarjetaModo } from '../componentes/TarjetaModo.tsx';
+import { useSesion } from '../cuentas/contexto.ts';
 
 export function PantallaInicio() {
+  const { estado, eligioMirar } = useSesion();
+  if (estado.tipo === 'invitado' && !eligioMirar) return <Navigate to="/ingresar" replace />;
+
   return (
     <Pagina>
       <Encabezado />
+      <AvisoInvitado />
       <main className="py-6">
         <h1 className="text-2xl font-bold">¿Qué quieres hacer hoy?</h1>
         <p className="mt-1 text-suave">Para cambiar de modo, vuelve a esta pantalla.</p>
