@@ -1,33 +1,9 @@
-import { randomUUID } from 'node:crypto';
-import { expect, test, type Page } from '@playwright/test';
-import { sinScriptDeGoogle } from './sinGoogle.ts';
+import { expect, test } from '@playwright/test';
+import { CLAVE, crearCuenta, escribirAcceso, titulo } from './ayudas.ts';
 
 const EMULADOR_AUTH = 'http://127.0.0.1:9099';
-const CLAVE = 'clave-ficticia-1';
-
-const titulo = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
-
-async function completarPerfil(page: Page, nombre: string, comuna: string, telefono: string) {
-  await expect(titulo(page, 'Completa tu perfil')).toBeVisible();
-  await page.getByLabel('Nombre').fill(nombre);
-  await page.getByLabel('Comuna').selectOption(comuna);
-  await page.getByLabel(/Teléfono/).fill(telefono);
-  await page.getByRole('button', { name: 'Guardar y entrar' }).click();
-  await expect(titulo(page, '¿Qué quieres hacer hoy?')).toBeVisible();
-}
-
-async function escribirAcceso(page: Page, correo: string, clave: string, boton: string) {
-  await page.getByLabel('Correo electrónico').fill(correo);
-  await page.getByLabel('Contraseña').fill(clave);
-  await page.getByRole('button', { name: boton }).click();
-}
-
 test('registro, perfil que persiste, cierre de sesión y nuevo ingreso', async ({ page }) => {
-  const correo = `prueba-${randomUUID()}@example.com`;
-  await sinScriptDeGoogle(page);
-  await page.goto('/registro');
-  await escribirAcceso(page, correo, CLAVE, 'Registrarme');
-  await completarPerfil(page, 'Ana Ficticia', 'Macul', '9 1111 1111');
+  const correo = await crearCuenta(page, 'Ana Ficticia', 'Macul');
 
   await page.goto('/perfil/datos');
   await expect(page.getByLabel('Nombre')).toHaveValue('Ana Ficticia');

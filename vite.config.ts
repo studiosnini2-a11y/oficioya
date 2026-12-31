@@ -3,6 +3,19 @@ import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { leerEntorno } from './src/config/entorno.ts';
+import emuladores from './firebase.json' with { type: 'json' };
+
+/** Rutas que usa Firebase y el emulador que las atiende. */
+const { auth, firestore, storage, functions } = emuladores.emulators;
+const RUTAS_EMULADORES = {
+  '/identitytoolkit.googleapis.com/': auth.port,
+  '/securetoken.googleapis.com/': auth.port,
+  '/emulator/': auth.port,
+  '/google.firestore.v1.Firestore/': firestore.port,
+  '/v1/projects/': firestore.port,
+  '/v0/b/': storage.port,
+  '/demo-oficioya/': functions.port,
+};
 
 export default defineConfig(({ command, mode }) => {
   // Si falta configuración, la compilación se detiene con un mensaje claro.
@@ -10,8 +23,21 @@ export default defineConfig(({ command, mode }) => {
     leerEntorno(loadEnv(mode, process.cwd(), 'VITE_'));
   }
 
+  // Solo en modo local: el celular llega a los emuladores por el puerto de la app.
+  const proxy =
+    mode === 'development'
+      ? Object.fromEntries(
+          Object.entries(RUTAS_EMULADORES).map(([ruta, puerto]) => [
+            ruta,
+            `http://127.0.0.1:${puerto}`,
+          ]),
+        )
+      : {};
+
   return {
     plugins: [react(), tailwindcss()],
+    server: { proxy },
+    preview: { proxy },
     test: {
       projects: [
         {
@@ -29,6 +55,15 @@ export default defineConfig(({ command, mode }) => {
             name: 'reglas',
             environment: 'node',
             include: ['tests/reglas/**/*.test.ts'],
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: 'servidor',
+            environment: 'node',
+            include: ['tests/servidor/**/*.test.ts'],
+            testTimeout: 60_000,
           },
         },
       ],

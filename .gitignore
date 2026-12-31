@@ -12,3 +12,7 @@ playwright-report/
 !.env.development
 serviceAccount*.json
 *-firebase-adminsdk-*.json
+
+# Servidor compilado y datos ficticios de los emuladores
+functions/lib/
+.emulador/

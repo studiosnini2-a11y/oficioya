@@ -2,9 +2,9 @@ import { LogIn, Settings, ShieldCheck, User, UserPlus, Wrench } from 'lucide-rea
 import { Link } from 'react-router';
 import { BotonCerrarSesion } from '../componentes/BotonCerrarSesion.tsx';
 import { FilaMenu } from '../componentes/FilaMenu.tsx';
-import { Iniciales } from '../componentes/Iniciales.tsx';
 import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
+import { Avatar } from '../fotos/Avatar.tsx';
 
 const LISTA =
   'mt-4 divide-y divide-borde overflow-hidden rounded-xl border border-borde bg-white';
@@ -19,7 +19,12 @@ export function PantallaPerfil() {
       {activa ? (
         <>
           <div className="mt-4 flex items-center gap-3 rounded-xl border border-borde bg-white p-4">
-            <Iniciales nombre={activa.perfil.nombre} className="size-14 bg-marca text-xl text-white" />
+            <Avatar
+              uid={activa.usuario.uid}
+              nombre={activa.perfil.nombre}
+              foto={activa.perfil.foto}
+              className="size-14 bg-marca text-xl text-white"
+            />
             <div className="min-w-0">
               <p className="truncate text-lg font-semibold">{activa.perfil.nombre}</p>
               <p className="text-suave">{activa.perfil.comuna}</p>

@@ -9,8 +9,8 @@
   "scripts": {
     "dev": "vite",
     "dev:celular": "vite --host --mode desarrollo",
-    "emuladores": "firebase emulators:start --project demo-oficioya",
-    "build": "tsc -b && vite build --mode development",
+    "emuladores": "npm run build:servidor && firebase emulators:start --project demo-oficioya",
+    "build": "tsc -b && npm run build:servidor && vite build --mode development",
     "build:desarrollo": "tsc -b && vite build --mode desarrollo",
     "build:produccion": "tsc -b && vite build --mode produccion",
     "preview": "vite preview",
@@ -18,9 +18,12 @@
     "lint": "eslint .",
     "test": "vitest run --project app",
     "test:reglas": "firebase emulators:exec --only firestore,storage --project demo-oficioya \"vitest run --project reglas\"",
-    "test:e2e": "firebase emulators:exec --only auth,firestore --project demo-oficioya \"playwright test\"",
-    "publicar:reglas": "firebase deploy --only firestore:rules --project desarrollo",
-    "revisar": "npm run lint && npm run build && npm test && npm run test:reglas"
+    "test:servidor": "npm run build:servidor && firebase emulators:exec --project demo-oficioya \"vitest run --project servidor\"",
+    "test:e2e": "npm run build:servidor && firebase emulators:exec --project demo-oficioya \"playwright test\"",
+    "publicar:reglas": "firebase deploy --only firestore --project desarrollo",
+    "revisar": "npm run lint && npm run build && npm test && npm run test:reglas && npm run test:servidor",
+    "probar": "npm run build:servidor && firebase emulators:exec --project demo-oficioya --ui --import=.emulador --export-on-exit=.emulador \"vite --host\"",
+    "build:servidor": "tsc -p functions"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.1",
@@ -53,5 +56,8 @@
     "typescript-eslint": "^8.79.0",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
-  }
+  },
+  "workspaces": [
+    "functions"
+  ]
 }

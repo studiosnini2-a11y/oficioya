@@ -9,7 +9,7 @@ export default defineConfig({
     { name: 'computador', use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+    command: 'npm run build && npm run preview -- --mode development --port 4173 --strictPort',
     url: 'http://localhost:4173',
   },
 });

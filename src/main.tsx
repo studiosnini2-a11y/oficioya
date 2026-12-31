@@ -7,20 +7,28 @@ import { ProveedorSesion } from './cuentas/ProveedorSesion.tsx';
 import { crearServicioCuentas } from './cuentas/servicioFirebase.ts';
 import './estilos/global.css';
 import { conectarFirebase } from './firebase/cliente.ts';
+import { crearAlmacenFotos } from './fotos/servicioFotos.ts';
 import { PantallaError } from './pantallas/PantallaError.tsx';
+import { crearServicioPublicaciones } from './publicaciones/servicioFirebase.ts';
 import { rutas } from './rutas/rutas.tsx';
+import { ContextoServicios } from './servicios/contexto.ts';
 
 const contenedor = document.getElementById('root');
 if (!contenedor) throw new Error('Falta el elemento #root en index.html');
 const raiz = createRoot(contenedor);
 
 try {
-  const cuentas = crearServicioCuentas(conectarFirebase(leerEntorno(import.meta.env)));
+  const firebase = conectarFirebase(leerEntorno(import.meta.env));
+  const fotos = crearAlmacenFotos(firebase.storage, firebase.db);
+  const cuentas = crearServicioCuentas(firebase, fotos);
+  const publicaciones = crearServicioPublicaciones(firebase, fotos);
   raiz.render(
     <StrictMode>
-      <ProveedorSesion servicio={cuentas}>
-        <RouterProvider router={createBrowserRouter(rutas)} />
-      </ProveedorSesion>
+      <ContextoServicios value={{ fotos, publicaciones }}>
+        <ProveedorSesion servicio={cuentas}>
+          <RouterProvider router={createBrowserRouter(rutas)} />
+        </ProveedorSesion>
+      </ContextoServicios>
     </StrictMode>,
   );
 } catch (error) {

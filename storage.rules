@@ -1,9 +1,55 @@
 rules_version = '2';
 
 // Todo cerrado por defecto. Cada etapa abre solo la carpeta que necesita,
-// con sus pruebas en tests/reglas.
+// con sus pruebas en tests/reglas. Nadie puede listar carpetas.
 service firebase.storage {
   match /b/{bucket}/o {
+    function esDuenio(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // La app achica cada foto y la convierte a JPEG antes de subirla.
+    // Solo se crean fotos nuevas: nunca se reemplaza una existente.
+    function fotoNueva(foto) {
+      return resource == null
+        && foto.matches('[A-Za-z0-9]{20}')
+        && request.resource.contentType == 'image/jpeg'
+        && request.resource.size > 0
+        && request.resource.size <= 2 * 1024 * 1024;
+    }
+
+    match /perfiles/{uid}/{foto} {
+      allow get: if request.auth != null;
+      allow create: if esDuenio(uid) && fotoNueva(foto);
+      allow delete: if esDuenio(uid);
+    }
+
+    match /trabajos/{uid}/{id}/{foto} {
+      // La foto se ve si aparece en el trabajo y la persona puede ver ese trabajo.
+      function esVisible() {
+        let trabajo = firestore.get(/databases/(default)/documents/jobs/$(id)).data;
+        return trabajo.clientId == uid
+          && foto in trabajo.fotos
+          && (trabajo.status == 'OPEN'
+            || (request.auth != null && trabajo.get('workerId', null) == request.auth.uid));
+      }
+
+      allow get: if esDuenio(uid) || esVisible();
+      allow create: if esDuenio(uid) && fotoNueva(foto);
+      allow delete: if esDuenio(uid);
+    }
+
+    match /oficios/{uid}/{id}/{foto} {
+      function esVisible() {
+        let oficio = firestore.get(/databases/(default)/documents/services/$(id)).data;
+        return oficio.workerId == uid && foto in oficio.fotos;
+      }
+
+      allow get: if esDuenio(uid) || esVisible();
+      allow create: if esDuenio(uid) && fotoNueva(foto);
+      allow delete: if esDuenio(uid);
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

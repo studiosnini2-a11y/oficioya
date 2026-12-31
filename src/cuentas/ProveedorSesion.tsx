@@ -54,15 +54,26 @@ export function ProveedorSesion({ servicio, children }: Props) {
       setEstado({ tipo: 'cargando' });
       setIntento((n) => n + 1);
     },
-    async guardarPerfil(perfil) {
+    async guardarPerfil(datos) {
       if (estado.tipo !== 'sinPerfil' && estado.tipo !== 'activa') {
         throw new Error('No hay una sesión iniciada');
       }
       const { usuario } = estado;
-      await servicio.guardarPerfil(usuario.uid, perfil);
+      const foto = estado.tipo === 'activa' ? estado.perfil.foto : null;
+      await servicio.guardarPerfil(usuario.uid, datos);
       setEstado((actual) =>
         'usuario' in actual && actual.usuario.uid === usuario.uid
-          ? { tipo: 'activa', usuario, perfil }
+          ? { tipo: 'activa', usuario, perfil: { ...datos, foto } }
+          : actual,
+      );
+    },
+    async cambiarFoto(nueva) {
+      if (estado.tipo !== 'activa') throw new Error('No hay una sesión iniciada');
+      const { uid } = estado.usuario;
+      const foto = await servicio.guardarFoto(uid, nueva);
+      setEstado((actual) =>
+        actual.tipo === 'activa' && actual.usuario.uid === uid
+          ? { ...actual, perfil: { ...actual.perfil, foto } }
           : actual,
       );
     },

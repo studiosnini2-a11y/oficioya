@@ -10,6 +10,7 @@ export const PERFIL_ANA: Perfil = {
   nombre: 'Ana Ficticia',
   comuna: 'Macul',
   telefono: '+56911111111',
+  foto: null,
 };
 
 interface Opciones {
@@ -40,6 +41,7 @@ export function crearCuentasFicticias({
     cerrarSesion: async () => avisar(null),
     leerPerfil: async () => perfil,
     guardarPerfil: async () => {},
+    guardarFoto: async (_uid, foto) => foto && 'fotoFicticia00000001',
     ...cambios,
   };
 }

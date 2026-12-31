@@ -3,7 +3,7 @@ interface Props {
   className: string;
 }
 
-/** Reemplaza a la foto de perfil, que llega en la etapa 2. */
+/** Se muestra cuando no hay foto de perfil. */
 export function Iniciales({ nombre, className }: Props) {
   const palabras = nombre.trim().split(/\s+/);
   const letras = [palabras[0], palabras.length > 1 ? palabras.at(-1) : undefined]

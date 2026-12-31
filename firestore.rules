@@ -8,20 +8,28 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    function esTexto(valor, minimo, maximo) {
+      return valor is string
+        && valor == valor.trim()
+        && valor.size() >= minimo
+        && valor.size() <= maximo;
+    }
+
     // Perfil visible para personas con sesión. Se pide de a uno (get): nadie
     // puede descargar la lista completa. El promedio y la verificación los
     // escribirá solo el servidor, por eso aquí no se aceptan otros campos.
     match /users/{uid} {
       function camposValidos() {
         let datos = request.resource.data;
-        return datos.nombre is string
-          && datos.nombre == datos.nombre.trim()
-          && datos.nombre.size() >= 2
-          && datos.nombre.size() <= 60
-          && datos.comuna is string
-          && datos.comuna.size() >= 2
-          && datos.comuna.size() <= 40
+        return esTexto(datos.nombre, 2, 60)
+          && esTexto(datos.comuna, 2, 40)
           && datos.actualizadoEn == request.time;
+      }
+
+      // Es el nombre del archivo en Storage, dentro de la carpeta de su dueño.
+      function fotoValida() {
+        let foto = request.resource.data.get('foto', null);
+        return foto == null || (foto is string && foto.matches('[A-Za-z0-9]{20}'));
       }
 
       allow get: if request.auth != null;
@@ -31,8 +39,9 @@ service cloud.firestore {
         && camposValidos();
       allow update: if esDuenio(uid)
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['nombre', 'comuna', 'actualizadoEn'])
-        && camposValidos();
+          .hasOnly(['nombre', 'comuna', 'foto', 'actualizadoEn'])
+        && camposValidos()
+        && fotoValida();
     }
 
     // Datos que solo ve su dueño.
@@ -44,6 +53,88 @@ service cloud.firestore {
           || (request.resource.data.telefono is string
             && request.resource.data.telefono.matches('[+]56[2-9][0-9]{8}')))
         && request.resource.data.actualizadoEn == request.time;
+    }
+
+    // Lo que tienen en común trabajos y oficios. Los límites se repiten en
+    // src/publicaciones/esquemas.ts, que da los mensajes a la persona.
+    function publicacionValida(datos, maximoFotos) {
+      return esTexto(datos.titulo, 5, 80)
+        && esTexto(datos.descripcion, 10, 1000)
+        && datos.categoria in ['Gasfitería', 'Electricidad', 'Jardinería', 'Pintura',
+          'Aseo y limpieza', 'Carpintería', 'Cerrajería', 'Mudanzas y fletes']
+        && datos.comuna in ['La Reina', 'Las Condes', 'Macul', 'Ñuñoa', 'Peñalolén',
+          'Providencia', 'Santiago Centro', 'Vitacura']
+        && datos.monto is int
+        && datos.monto >= 5000
+        && datos.monto <= 10000000
+        && datos.fotos is list
+        && datos.fotos.size() <= maximoFotos
+        && (datos.fotos.size() == 0
+          || datos.fotos.join('|').matches('[A-Za-z0-9]{20}([|][A-Za-z0-9]{20})*'))
+        && datos.actualizadoEn == request.time;
+    }
+
+    function idValido(id) {
+      return id.matches('[A-Za-z0-9]{20}');
+    }
+
+    function perfilPropio() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Trabajos. Al publicar, el estado solo puede ser OPEN; después lo cambia
+    // únicamente el servidor. Nadie los borra: se cancelan.
+    match /jobs/{id} {
+      function esParte() {
+        return request.auth != null
+          && (resource.data.clientId == request.auth.uid
+            || resource.data.get('workerId', null) == request.auth.uid);
+      }
+
+      function fechaValida() {
+        let fecha = request.resource.data.fecha;
+        return fecha == null || (fecha is timestamp && fecha > request.time);
+      }
+
+      allow get: if resource == null || resource.data.status == 'OPEN' || esParte();
+      allow list: if request.query.limit <= 50
+        && (resource.data.status == 'OPEN' || esParte());
+      allow create: if idValido(id)
+        && request.resource.data.keys().hasOnly(['clientId', 'nombre', 'titulo', 'descripcion',
+          'categoria', 'comuna', 'monto', 'fecha', 'fotos', 'status', 'creadoEn', 'actualizadoEn'])
+        && esDuenio(request.resource.data.clientId)
+        && request.resource.data.status == 'OPEN'
+        && request.resource.data.creadoEn == request.time
+        && publicacionValida(request.resource.data, 3)
+        && fechaValida()
+        && request.resource.data.nombre == perfilPropio().nombre;
+      allow update: if esDuenio(resource.data.clientId)
+        && resource.data.status == 'OPEN'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['titulo', 'descripcion', 'categoria', 'comuna', 'monto', 'fecha', 'fotos',
+            'actualizadoEn'])
+        && publicacionValida(request.resource.data, 3)
+        && fechaValida();
+    }
+
+    // Oficios publicados: los ve cualquiera, también sin sesión.
+    match /services/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create: if idValido(id)
+        && request.resource.data.keys().hasOnly(['workerId', 'nombre', 'foto', 'titulo',
+          'descripcion', 'categoria', 'comuna', 'monto', 'fotos', 'creadoEn', 'actualizadoEn'])
+        && esDuenio(request.resource.data.workerId)
+        && request.resource.data.creadoEn == request.time
+        && publicacionValida(request.resource.data, 6)
+        && request.resource.data.nombre == perfilPropio().nombre
+        && request.resource.data.foto == perfilPropio().get('foto', null);
+      allow update: if esDuenio(resource.data.workerId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['titulo', 'descripcion', 'categoria', 'comuna', 'monto', 'fotos',
+            'actualizadoEn'])
+        && publicacionValida(request.resource.data, 6);
+      allow delete: if esDuenio(resource.data.workerId);
     }
 
     match /{document=**} {

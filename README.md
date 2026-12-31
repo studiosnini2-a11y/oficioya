@@ -2,31 +2,37 @@
 
 App chilena que conecta empleadores con trabajadores de oficios. La guía completa está en [OFICIOYA.md](OFICIOYA.md).
 
-## Abrirla en tu computador (Windows)
+## Probarla en tu computador (Windows)
 
-Necesitas Node 24.12 o superior y Git. Abre **PowerShell** y ejecuta, línea por línea:
+Necesitas Node 24.12 o superior, Java 25 o superior y Git. Abre **PowerShell** en la carpeta del proyecto y ejecuta, línea por línea:
 
 ```
-git clone https://github.com/studiosnini2-a11y/oficioya.git
-cd oficioya
 npm.cmd install
-npm.cmd run dev:celular
+npm.cmd run probar
 ```
 
-Abre http://localhost:5173. Para detenerla, presiona `Ctrl + C`.
+Cuando aparezca `Local`, abre http://localhost:5173.
 
-Este comando usa el proyecto `oficioya-dev` y necesita el archivo `.env.desarrollo` (ver Entornos).
+- Todo funciona dentro de tu computador, sin costo: cuentas, datos, fotos y servidor son **simulados**. Usa solo datos ficticios.
+- Las cuentas de `oficioya-dev` no existen aquí: crea otras de prueba, por ejemplo `ana@example.com`.
+- Para cerrar, escribe `q` y presiona Enter. Así se guardan los datos ficticios en la carpeta `.emulador` y siguen ahí la próxima vez. Si cierras la ventana de golpe, se pierde lo de esa sesión.
+- Para partir de cero, borra la carpeta `.emulador`.
 
-## Abrirla en tu celular
+## Probarla en tu celular
 
-Con el celular y el computador en el mismo wifi, usa el mismo comando y abre en el celular la dirección que aparece junto a `Network`. Si Windows pregunta, permite el acceso en redes privadas.
+Con el celular y el computador en el mismo wifi, usa el mismo comando y abre en el celular la dirección que aparece junto a `Network`. Si Windows pregunta, permite el acceso en redes privadas. Hazlo solo en un wifi de confianza.
 
-El ingreso con correo funciona de inmediato. Para usar Google desde el celular, agrega esa dirección sin `http://` ni `:5173` (por ejemplo `192.168.1.20`) en Firebase: **Authentication > Configuración > Dominios autorizados**. Si el wifi le cambia la dirección al computador, hay que agregar la nueva.
+## Usarla con el proyecto `oficioya-dev`
+
+`npm.cmd run dev:celular` conecta con `oficioya-dev` y necesita el archivo `.env.desarrollo` (ver Entornos). Las fotos y cancelar un trabajo no funcionan ahí mientras el proyecto no tenga el plan Blaze. Lo demás de la etapa 2 necesita antes `npm.cmd run publicar:reglas`.
+
+Para usar Google desde el celular, agrega la dirección de `Network` sin `http://` ni `:5173` (por ejemplo `192.168.1.20`) en Firebase: **Authentication > Configuración > Dominios autorizados**.
 
 ## Comandos
 
 | Comando | Qué hace |
 |---|---|
+| `npm.cmd run probar` | Abre la app con todo simulado, en el computador y el celular. Necesita Java 25 o superior |
 | `npm.cmd run dev:celular` | Abre la app con `oficioya-dev`, en el computador y el celular |
 | `npm.cmd run dev` | Abre la app en modo local. Necesita los emuladores abiertos en otra ventana |
 | `npm.cmd run emuladores` | Inicia los emuladores de Firebase (panel en http://localhost:4000). Necesita Java 25 o superior |
@@ -34,7 +40,8 @@ El ingreso con correo funciona de inmediato. Para usar Google desde el celular, 
 | `npm.cmd run build` | Revisa los tipos y compila |
 | `npm.cmd test` | Pruebas de la app |
 | `npm.cmd run test:reglas` | Pruebas de las reglas de seguridad. Necesita Java 25 o superior |
-| `npm.cmd run publicar:reglas` | Publica las reglas de Firestore en `oficioya-dev`. La primera vez: `npx.cmd firebase login` |
+| `npm.cmd run test:servidor` | Pruebas de las funciones del servidor. Necesita Java 25 o superior |
+| `npm.cmd run publicar:reglas` | Publica las reglas e índices de Firestore en `oficioya-dev`. La primera vez: `npx.cmd firebase login` |
 | `npm.cmd run test:e2e` | Recorre la app en un navegador, con los emuladores. Necesita Java 25 o superior. La primera vez: `npx.cmd playwright install chromium` |
 | `npm.cmd run revisar` | Ejecuta todo lo anterior, salvo el recorrido en navegador |
 

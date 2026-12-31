@@ -90,10 +90,19 @@ describe('users', () => {
     ['borra su promedio', { promedio: deleteField() }],
     ['cambia su fecha de creación', { creadoEn: serverTimestamp() }],
     ['borra su nombre', { nombre: deleteField() }],
+    ['usa como foto una ruta', { foto: 'perfiles/beto/x' }],
+    ['usa como foto otra cosa', { foto: 5 }],
   ])('su dueña no %s', async (_caso, cambio) => {
     await assertFails(
       updateDoc(doc(como('ana'), 'users/ana'), { ...cambio, actualizadoEn: serverTimestamp() }),
     );
+  });
+
+  it('su dueña pone y quita su foto', async () => {
+    const ref = doc(como('ana'), 'users/ana');
+    const actualizadoEn = serverTimestamp();
+    await assertSucceeds(updateDoc(ref, { foto: 'fotoFicticia00000001', actualizadoEn }));
+    await assertSucceeds(updateDoc(ref, { foto: null, actualizadoEn }));
   });
 
   it('nadie más lo cambia y nadie lo borra', async () => {
