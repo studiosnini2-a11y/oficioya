@@ -8,6 +8,11 @@ service firebase.storage {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    function esAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
     // La app achica cada foto y la convierte a JPEG antes de subirla.
     // Solo se crean fotos nuevas: nunca se reemplaza una existente.
     function fotoNueva(foto) {
@@ -31,7 +36,8 @@ service firebase.storage {
         return trabajo.clientId == uid
           && foto in trabajo.fotos
           && (trabajo.status == 'OPEN'
-            || (request.auth != null && trabajo.get('workerId', null) == request.auth.uid));
+            || (request.auth != null && trabajo.get('workerId', null) == request.auth.uid)
+            || (trabajo.status == 'DISPUTED' && esAdmin()));
       }
 
       allow get: if esDuenio(uid) || esVisible();
@@ -51,13 +57,21 @@ service firebase.storage {
     }
 
     // Fotos de un chat: las ven sus dos participantes. Una vez enviadas no se
-    // borran, porque pueden servir para resolver un reclamo.
+    // borran, porque pueden servir para resolver un reclamo: mientras está
+    // abierto, también las ve la administración.
     match /chats/{chatId}/{uid}/{foto} {
       function chat() {
         return firestore.get(/databases/(default)/documents/chats/$(chatId)).data;
       }
 
-      allow get: if request.auth != null && request.auth.uid in chat().participantes;
+      function revisaReclamo() {
+        return chat().trabajoEstado == 'DISPUTED'
+          && chat().postulacion == 'ACCEPTED'
+          && esAdmin();
+      }
+
+      allow get: if request.auth != null
+        && (request.auth.uid in chat().participantes || revisaReclamo());
       allow create: if esDuenio(uid)
         && fotoNueva(foto)
         && uid in chat().participantes

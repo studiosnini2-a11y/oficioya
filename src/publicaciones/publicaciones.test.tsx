@@ -24,7 +24,10 @@ describe('ofertas', () => {
     });
     expect(await screen.findByRole('heading', { name: 'Reparar enchufe' })).toBeVisible();
     expect(screen.getByText('$30.000')).toBeVisible();
-    expect(screen.getByText(/Publicado por Ana Ficticia/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Ana Ficticia' })).toHaveAttribute(
+      'href',
+      '/personas/ana',
+    );
     expect(screen.queryByText('Trabajo vencido')).not.toBeInTheDocument();
   });
 

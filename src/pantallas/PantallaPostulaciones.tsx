@@ -13,6 +13,7 @@ const ETIQUETA: Record<Avance, string> = {
   ofertaEnviada: 'Oferta por responder',
   ofertaRechazada: 'Oferta rechazada',
   enCurso: 'En curso',
+  enReclamo: 'Con reclamo',
   realizado: 'Realizado',
 };
 

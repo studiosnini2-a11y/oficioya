@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { EnlacePersona } from '../calificaciones/EnlacePersona.tsx';
 import { Avatar } from '../fotos/Avatar.tsx';
 import { carpetaOficio } from '../fotos/rutas.ts';
 import { formatoPesos } from './formato.ts';
@@ -33,7 +34,7 @@ export function TarjetaOficio(props: Props) {
               className="size-10 bg-marca text-sm text-white"
             />
             <p>
-              {oficio.nombre} · {oficio.comuna}
+              <EnlacePersona uid={oficio.workerId}>{oficio.nombre}</EnlacePersona> · {oficio.comuna}
             </p>
           </div>
         ) : (

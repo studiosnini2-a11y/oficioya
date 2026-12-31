@@ -18,6 +18,12 @@ export interface Chat {
   oferta: Oferta | null;
   /** Quiénes ya marcaron el trabajo como realizado, por su uid. */
   realizadoPor: string[];
+  /** Quiénes ya calificaron a la otra persona, por su uid. */
+  calificadoPor: string[];
+  /** Quién canceló el trabajo después de aceptado. */
+  canceladoPor: string | null;
+  /** Tuvo o tiene un reclamo: hay uno solo por trabajo. */
+  conReclamo: boolean;
   ultimo: { autorId: string; texto: string; conFoto: boolean };
   ultimoEn: Date;
   /** Mensajes sin leer de cada participante, por su uid. */

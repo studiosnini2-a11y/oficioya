@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+import { crearServicioCalificaciones } from './calificaciones/servicioFirebase.ts';
 import { crearServicioChats } from './chats/servicioFirebase.ts';
 import { leerEntorno } from './config/entorno.ts';
 import { ProveedorSesion } from './cuentas/ProveedorSesion.tsx';
@@ -12,6 +13,7 @@ import { crearAlmacenFotos } from './fotos/servicioFotos.ts';
 import { crearServicioOfertas } from './ofertas/servicioFirebase.ts';
 import { PantallaError } from './pantallas/PantallaError.tsx';
 import { crearServicioPublicaciones } from './publicaciones/servicioFirebase.ts';
+import { crearServicioReclamos } from './reclamos/servicioFirebase.ts';
 import { rutas } from './rutas/rutas.tsx';
 import { ContextoServicios } from './servicios/contexto.ts';
 
@@ -26,9 +28,13 @@ try {
   const publicaciones = crearServicioPublicaciones(firebase, fotos);
   const chats = crearServicioChats(firebase, fotos);
   const ofertas = crearServicioOfertas(firebase);
+  const calificaciones = crearServicioCalificaciones(firebase);
+  const reclamos = crearServicioReclamos(firebase);
   raiz.render(
     <StrictMode>
-      <ContextoServicios value={{ chats, fotos, ofertas, publicaciones }}>
+      <ContextoServicios
+        value={{ calificaciones, chats, fotos, ofertas, publicaciones, reclamos }}
+      >
         <ProveedorSesion servicio={cuentas}>
           <RouterProvider router={createBrowserRouter(rutas)} />
         </ProveedorSesion>

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import { BotonCalificar } from '../calificaciones/BotonCalificar.tsx';
 import { otraPersona, rolEn } from '../chats/partes.ts';
 import type { Chat } from '../chats/tipos.ts';
 import { formatoFecha, formatoPesos } from '../publicaciones/formato.ts';
+import { BotonProblema } from '../reclamos/BotonProblema.tsx';
 import { avanceDe } from './avance.ts';
 import { BotonOferta } from './BotonOferta.tsx';
 import { BotonRealizado } from './BotonRealizado.tsx';
@@ -36,7 +38,27 @@ export function PanelAvance({ chat, uid }: { chat: Chat; uid: string }) {
       </Marco>
     );
   }
-  if (avance === 'realizado') return <Marco titulo="Trabajo realizado" oferta={oferta} />;
+  if (avance === 'realizado') {
+    return (
+      <Marco titulo="Trabajo realizado" oferta={oferta}>
+        {chat.calificadoPor.includes(uid) ? (
+          <p className="text-sm text-suave wrap-anywhere">Ya calificaste a {nombre}.</p>
+        ) : (
+          <BotonCalificar chat={chat} uid={uid} />
+        )}
+      </Marco>
+    );
+  }
+  if (avance === 'enReclamo') {
+    return (
+      <Marco titulo="Reclamo en revisión" oferta={oferta}>
+        <p className="text-sm text-suave">
+          La administración leerá este chat y decidirá. Mientras tanto pueden seguir escribiendo y
+          enviar fotos.
+        </p>
+      </Marco>
+    );
+  }
 
   const yaMarque = chat.realizadoPor.includes(uid);
   const otraMarco = chat.realizadoPor.length > 0 && !yaMarque;
@@ -49,6 +71,12 @@ export function PanelAvance({ chat, uid }: { chat: Chat; uid: string }) {
       ) : (
         <BotonRealizado chat={chat} />
       )}
+      <BotonProblema
+        chat={chat}
+        uid={uid}
+        texto="Tengo un problema"
+        puedeCancelar={chat.realizadoPor.length === 0}
+      />
     </Marco>
   );
 }

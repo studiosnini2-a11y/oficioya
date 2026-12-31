@@ -23,6 +23,7 @@
     "publicar:reglas": "firebase deploy --only firestore --project desarrollo",
     "revisar": "npm run lint && npm run build && npm test && npm run test:reglas && npm run test:servidor",
     "probar": "npm run build:servidor && firebase emulators:exec --project demo-oficioya --ui --import=.emulador --export-on-exit=.emulador \"vite --host\"",
+    "administrador": "node scripts/administrador.ts",
     "build:servidor": "tsc -p functions"
   },
   "dependencies": {

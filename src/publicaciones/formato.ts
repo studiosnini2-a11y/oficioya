@@ -10,6 +10,9 @@ const HORA = new Intl.DateTimeFormat('es-CL', { timeStyle: 'short' });
 export const formatoPesos = (monto: number) => PESOS.format(monto);
 export const formatoFecha = (fecha: Date) => FECHA.format(fecha);
 
+const DIA = new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' });
+export const formatoDia = (fecha: Date) => DIA.format(fecha);
+
 /** Solo la hora si fue hoy; si no, también la fecha. */
 export function formatoMomento(fecha: Date): string {
   const fueHoy = fecha.toDateString() === new Date().toDateString();

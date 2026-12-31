@@ -4,6 +4,7 @@ import { ListaMisChats } from '../chats/ListaMisChats.tsx';
 import type { Rol } from '../chats/partes.ts';
 import type { Chat } from '../chats/tipos.ts';
 import { PideCuenta } from '../componentes/PideCuenta.tsx';
+import { SelectorVista } from '../componentes/SelectorVista.tsx';
 import { useSesion } from '../cuentas/contexto.ts';
 
 const DETALLE_VACIO: Record<Rol, string> = {
@@ -23,18 +24,17 @@ export function PantallaChats({ rol }: { rol: Rol }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold">Chats</h1>
         {sePuedeAgrupar && estado.tipo === 'activa' && (
-          <div role="group" aria-label="Ordenar chats" className="flex rounded-lg border border-borde bg-white p-1">
-            <Vista
-              etiqueta="Por persona"
-              activa={!porTrabajo}
-              alElegir={() => cambiar({}, { replace: true })}
-            />
-            <Vista
-              etiqueta="Por trabajo"
-              activa={porTrabajo}
-              alElegir={() => cambiar({ vista: 'trabajo' }, { replace: true })}
-            />
-          </div>
+          <SelectorVista
+            etiqueta="Ordenar chats"
+            opciones={[
+              { valor: 'persona', texto: 'Por persona' },
+              { valor: 'trabajo', texto: 'Por trabajo' },
+            ]}
+            actual={porTrabajo ? 'trabajo' : 'persona'}
+            alElegir={(vista) =>
+              cambiar(vista === 'trabajo' ? { vista } : {}, { replace: true })
+            }
+          />
         )}
       </div>
       {estado.tipo === 'activa' ? (
@@ -55,27 +55,6 @@ export function PantallaChats({ rol }: { rol: Rol }) {
         <PideCuenta para="chatear" />
       )}
     </>
-  );
-}
-
-interface PropsVista {
-  etiqueta: string;
-  activa: boolean;
-  alElegir: () => void;
-}
-
-function Vista({ etiqueta, activa, alElegir }: PropsVista) {
-  return (
-    <button
-      type="button"
-      aria-pressed={activa}
-      onClick={alElegir}
-      className={`min-h-11 rounded-md px-3 text-sm ${
-        activa ? 'bg-exito font-semibold text-white' : 'text-suave'
-      }`}
-    >
-      {etiqueta}
-    </button>
   );
 }
 

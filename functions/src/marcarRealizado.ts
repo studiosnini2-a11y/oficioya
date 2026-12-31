@@ -36,7 +36,7 @@ export const marcarRealizado = onCall(async (peticion) => {
       autorId: uid,
       paraId: otra,
       texto: ambos
-        ? 'Ambos marcaron el trabajo como realizado.'
+        ? 'Ambos marcaron el trabajo como realizado. Ya se pueden calificar.'
         : 'Trabajo marcado como realizado. Falta que la otra persona lo confirme.',
       sinLeer: actual.noLeidos[otra] ?? 0,
     });

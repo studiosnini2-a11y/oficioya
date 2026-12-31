@@ -25,7 +25,7 @@ export interface Trabajo extends DatosTrabajo {
   nombre: string;
   /** IDs de las fotos en Storage. */
   fotos: string[];
-  status: 'OPEN' | 'DIRECT_OFFER' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  status: 'OPEN' | 'DIRECT_OFFER' | 'IN_PROGRESS' | 'DISPUTED' | 'COMPLETED' | 'CANCELLED';
   /** null mientras nadie lo tome. */
   workerId: string | null;
   /** Lo que se aceptó en la oferta, que puede ser distinto de lo publicado. */
