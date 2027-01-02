@@ -53,8 +53,19 @@ beforeEach(async () => {
   await entorno.withSecurityRulesDisabled(async (admin) => {
     const db = admin.firestore();
     const fechas = { creadoEn: Timestamp.now(), actualizadoEn: Timestamp.now() };
-    await setDoc(doc(db, 'users/ana'), { nombre: 'Ana', comuna: 'Macul', ...fechas });
-    await setDoc(doc(db, 'users/beto'), { nombre: 'Beto', comuna: 'Macul', foto: FOTO, ...fechas });
+    await setDoc(doc(db, 'users/ana'), {
+      nombre: 'Ana',
+      comuna: 'Macul',
+      verified: true,
+      ...fechas,
+    });
+    await setDoc(doc(db, 'users/beto'), {
+      nombre: 'Beto',
+      comuna: 'Macul',
+      foto: FOTO,
+      verified: true,
+      ...fechas,
+    });
     const trabajo = { ...comunes, ...fechas, clientId: 'ana', nombre: 'Ana', fecha: null };
     await setDoc(doc(db, 'jobs', ABIERTO), { ...trabajo, status: 'OPEN' });
     await setDoc(doc(db, 'jobs', EN_CURSO), { ...trabajo, status: 'IN_PROGRESS', workerId: 'beto' });

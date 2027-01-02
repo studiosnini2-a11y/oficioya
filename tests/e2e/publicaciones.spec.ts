@@ -106,9 +106,10 @@ test('el trabajador publica un oficio con foto de perfil; un invitado lo encuent
   await expect(trabajador.getByRole('status')).toContainText('Oficio enviado a revisión.');
   await aprobar(nombre);
 
-  // El servidor lleva el nombre nuevo a lo ya publicado.
+  // Verificado, el nombre ya no se cambia; lo demás sí.
   await trabajador.goto('/perfil/datos');
-  await trabajador.getByLabel('Nombre').fill('Beto Cambiado');
+  await expect(trabajador.getByLabel('Nombre')).not.toBeEditable();
+  await trabajador.getByLabel('Comuna').selectOption('Macul');
   await trabajador.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(trabajador.getByRole('status')).toContainText('guardados');
 
@@ -116,7 +117,7 @@ test('el trabajador publica un oficio con foto de perfil; un invitado lo encuent
   await sinScriptDeGoogle(invitado);
   await expect(async () => {
     await invitado.goto('/contratar/buscar?oficio=Gasfiter%C3%ADa&comuna=%C3%91u%C3%B1oa');
-    await expect(tarjeta(invitado, nombre)).toContainText('Beto Cambiado', { timeout: 2_000 });
+    await expect(tarjeta(invitado, nombre)).toContainText('Beto Trabajador', { timeout: 2_000 });
   }).toPass();
   await expect(tarjeta(invitado, nombre)).toContainText('Desde $25.000');
   await seVeLaFoto(invitado, nombre, 1);

@@ -9,10 +9,12 @@ import { useEnvio } from './useEnvio.ts';
 
 interface Props {
   inicial: { nombre: string; comuna: string; telefono: string | null };
+  /** El nombre verificado es el del carnet: ya no se cambia. */
+  nombreFijo?: boolean;
   textoBoton: string;
 }
 
-export function FormularioPerfil({ inicial, textoBoton }: Props) {
+export function FormularioPerfil({ inicial, nombreFijo = false, textoBoton }: Props) {
   const { guardarPerfil } = useSesion();
   const { enviando, error, enviar } = useEnvio();
   const [errores, setErrores] = useState<ErroresCampos>({});
@@ -36,7 +38,12 @@ export function FormularioPerfil({ inicial, textoBoton }: Props) {
       <Campo
         nombre="nombre"
         etiqueta="Nombre"
-        ayuda="Se muestra en tu perfil y en lo que publiques."
+        ayuda={
+          nombreFijo
+            ? 'No se puede cambiar, porque con él verificaste tu identidad.'
+            : 'Se muestra en tu perfil y en lo que publiques.'
+        }
+        readOnly={nombreFijo}
         error={errores.nombre}
         defaultValue={inicial.nombre}
         autoComplete="name"

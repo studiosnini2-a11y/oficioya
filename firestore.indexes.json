@@ -111,6 +111,14 @@
         { "fieldPath": "comuna", "order": "ASCENDING" },
         { "fieldPath": "creadoEn", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "identity",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "enviadoEn", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

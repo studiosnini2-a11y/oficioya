@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 import { getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { sinScriptDeGoogle } from './sinGoogle.ts';
 
@@ -28,8 +29,24 @@ async function completarPerfil(
   await expect(titulo(page, '¿Qué quieres hacer hoy?')).toBeVisible();
 }
 
-/** Crea una cuenta ficticia nueva y devuelve su correo. */
+/** Se conecta como el servidor, solo si estamos dentro de los emuladores. */
+function conectarServidor() {
+  if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error('Faltan los emuladores');
+  if (getApps().length === 0) initializeApp({ projectId: 'demo-oficioya' });
+  return getFirestore();
+}
+
+/** Crea una cuenta ficticia y la da por verificada, sin documentos. Devuelve su correo. */
 export async function crearCuenta(page: Page, nombre: string, comuna: string) {
+  const correo = await crearCuentaSinVerificar(page, nombre, comuna);
+  const db = conectarServidor();
+  const { uid } = await getAuth().getUserByEmail(correo);
+  await db.doc(`users/${uid}`).update({ verified: true });
+  return correo;
+}
+
+/** La verificación completa se prueba en identidad.spec.ts. */
+export async function crearCuentaSinVerificar(page: Page, nombre: string, comuna: string) {
   const correo = `prueba-${randomUUID()}@example.com`;
   await sinScriptDeGoogle(page);
   await page.goto('/registro');
@@ -44,11 +61,10 @@ export async function crearCuenta(page: Page, nombre: string, comuna: string) {
  * emuladores, así que esto nunca llega a un proyecto real.
  */
 export async function aprobar(nombre: string) {
-  if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error('Faltan los emuladores');
-  if (getApps().length === 0) initializeApp({ projectId: 'demo-oficioya' });
+  const db = conectarServidor();
   let aprobadas = 0;
   for (const coleccion of ['jobs', 'services']) {
-    const { docs } = await getFirestore()
+    const { docs } = await db
       .collection(coleccion)
       .where('titulo', '==', nombre)
       .where('status', '==', 'PENDING_REVIEW')

@@ -254,8 +254,9 @@ describe('contratarDirecto', () => {
   async function conOficio() {
     const [ana, beto, carla] = await Promise.all([persona(), persona(), persona()]);
     const [oficioId, id] = [nuevoId(), nuevoId()];
-    await escribir(`users/${ana.uid}`, { nombre: 'Ana' });
-    await escribir(`users/${carla.uid}`, { nombre: 'Carla' });
+    await escribir(`users/${ana.uid}`, { nombre: 'Ana', verified: true });
+    await escribir(`users/${beto.uid}`, { nombre: 'Beto', verified: true });
+    await escribir(`users/${carla.uid}`, { nombre: 'Carla', verified: true });
     await escribir(`services/${oficioId}`, {
       status: 'OPEN',
       workerId: beto.uid,
@@ -336,7 +337,6 @@ describe('contratarDirecto', () => {
 
   it('rechaza lo que no corresponde', async () => {
     const { ana, beto, carla, id, datos } = await conOficio();
-    await escribir(`users/${beto.uid}`, { nombre: 'Beto' });
     const visita = await persona(false);
     const casos: [() => Promise<unknown>, string][] = [
       [() => visita.contratarDirecto(datos), 'unauthenticated'],

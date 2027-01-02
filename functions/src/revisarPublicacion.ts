@@ -56,6 +56,16 @@ export const revisarPublicacion = onCall(async (peticion) => {
         'La publicación cambió mientras la revisabas. Lee la versión nueva antes de decidir.',
       );
     }
+    if (datos.decision === 'aprobar') {
+      const autorId = tipo === 'trabajo' ? actual.clientId : actual.workerId;
+      const autor = (await transaccion.get(db.doc(`users/${autorId}`))).data();
+      if (autor?.verified !== true) {
+        throw new HttpsError(
+          'failed-precondition',
+          'Quien la publicó aún no verifica su identidad. No se puede aprobar.',
+        );
+      }
+    }
     // No cambia actualizadoEn: esa fecha es la de la última edición de su dueño.
     transaccion.update(ref, {
       status: hasta,

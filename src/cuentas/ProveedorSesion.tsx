@@ -42,6 +42,20 @@ export function ProveedorSesion({ servicio, children }: Props) {
     };
   }, [servicio, intento]);
 
+  const uidActivo = estado.tipo === 'activa' ? estado.usuario.uid : null;
+  useEffect(() => {
+    if (!uidActivo) return;
+    return servicio.observarVerificacion(uidActivo, (verificada) =>
+      setEstado((actual) =>
+        actual.tipo === 'activa' &&
+        actual.usuario.uid === uidActivo &&
+        actual.perfil.verificada !== verificada
+          ? { ...actual, perfil: { ...actual.perfil, verificada } }
+          : actual,
+      ),
+    );
+  }, [servicio, uidActivo]);
+
   const sesion: Sesion = {
     estado,
     eligioMirar,
@@ -59,11 +73,19 @@ export function ProveedorSesion({ servicio, children }: Props) {
         throw new Error('No hay una sesión iniciada');
       }
       const { usuario } = estado;
-      const foto = estado.tipo === 'activa' ? estado.perfil.foto : null;
       await servicio.guardarPerfil(usuario.uid, datos);
       setEstado((actual) =>
         'usuario' in actual && actual.usuario.uid === usuario.uid
-          ? { tipo: 'activa', usuario, perfil: { ...datos, foto } }
+          ? {
+              tipo: 'activa',
+              usuario,
+              perfil: {
+                foto: null,
+                verificada: false,
+                ...(actual.tipo === 'activa' && actual.perfil),
+                ...datos,
+              },
+            }
           : actual,
       );
     },

@@ -25,6 +25,7 @@ const documentoPersona = z.object({
   nombre: z.string(),
   comuna: z.string(),
   foto: z.string().nullable().default(null),
+  verified: z.boolean().default(false),
   calificaciones: z
     .object({ trabajador: resumen, empleador: resumen })
     .default({ trabajador: null, empleador: null }),
@@ -72,7 +73,9 @@ export function crearServicioCalificaciones({
     },
     async leerPersona(uid) {
       const documento = await getDocFromServer(doc(db, 'users', uid));
-      return documento.exists() ? { ...documentoPersona.parse(documento.data()), uid } : null;
+      if (!documento.exists()) return null;
+      const { verified, ...datos } = documentoPersona.parse(documento.data());
+      return { ...datos, verificada: verified, uid };
     },
     recibidas: (uid) => pedirPagina(uid),
   };

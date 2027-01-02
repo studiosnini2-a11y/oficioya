@@ -10,6 +10,7 @@ import { crearServicioCuentas } from './cuentas/servicioFirebase.ts';
 import './estilos/global.css';
 import { conectarFirebase } from './firebase/cliente.ts';
 import { crearAlmacenFotos } from './fotos/servicioFotos.ts';
+import { crearServicioIdentidad } from './identidad/servicioFirebase.ts';
 import { crearServicioOfertas } from './ofertas/servicioFirebase.ts';
 import { PantallaError } from './pantallas/PantallaError.tsx';
 import { crearServicioPublicaciones } from './publicaciones/servicioFirebase.ts';
@@ -29,11 +30,12 @@ try {
   const chats = crearServicioChats(firebase, fotos);
   const ofertas = crearServicioOfertas(firebase);
   const calificaciones = crearServicioCalificaciones(firebase);
+  const identidad = crearServicioIdentidad(firebase);
   const reclamos = crearServicioReclamos(firebase);
   raiz.render(
     <StrictMode>
       <ContextoServicios
-        value={{ calificaciones, chats, fotos, ofertas, publicaciones, reclamos }}
+        value={{ calificaciones, chats, fotos, identidad, ofertas, publicaciones, reclamos }}
       >
         <ProveedorSesion servicio={cuentas}>
           <RouterProvider router={createBrowserRouter(rutas)} />

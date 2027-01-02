@@ -33,6 +33,7 @@ describe('navegación', () => {
     ['/perfil/datos', 'Datos personales'],
     ['/perfil/oficios', 'Mis oficios'],
     ['/perfil/identidad', 'Verificación de identidad'],
+    ['/contratar/trabajos/nuevo', 'Publicar trabajo'],
     ['/perfil/configuracion', 'Configuración'],
     ['/recuperar', 'Recuperar contraseña'],
     ['/ingresar', '¿Qué quieres hacer hoy?'],

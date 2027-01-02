@@ -23,6 +23,11 @@ const CHAT = 'chats/trabajoAbierto000001_beto';
 /** Con un reclamo abierto entre Ana y Beto. Eva administra. */
 const EN_RECLAMO = 'trabajos/ana/trabajoReclamo000001';
 const CHAT_EN_RECLAMO = 'chats/trabajoReclamo000001_beto';
+/** Por revisar, de un envío anterior y ya aprobado. */
+const CARNET = 'identidades/ana/envioDeAna0000000001/frente';
+const CARNET_VIEJO = 'identidades/ana/envioDeAna0000000000/frente';
+const CARNET_APROBADO = 'identidades/beto/envioDeBeto000000001/frente';
+const CARNETS = [CARNET, CARNET_VIEJO, CARNET_APROBADO];
 const CHAT_CERRADO = 'chats/trabajoAbierto000001_dani';
 
 let entorno: RulesTestEnvironment;
@@ -60,6 +65,8 @@ beforeAll(async () => {
       postulacion: 'ACCEPTED',
       participantes: ['ana', 'beto'],
     });
+    await setDoc(doc(db, 'identity/ana'), { status: 'PENDING', envioId: 'envioDeAna0000000001' });
+    await setDoc(doc(db, 'identity/beto'), { status: 'APPROVED', envioId: 'envioDeBeto000000001' });
     const abierto = { trabajoEstado: 'OPEN', postulacion: 'APPLIED' };
     await setDoc(doc(db, CHAT), { ...abierto, participantes: ['ana', 'beto'] });
     await setDoc(doc(db, CHAT_CERRADO), {
@@ -71,7 +78,7 @@ beforeAll(async () => {
       `${carpeta}/${FOTO}`,
       `${carpeta}/${SIN_PUBLICAR}`,
     ]);
-    for (const ruta of [...rutas, `perfiles/ana/${FOTO}`, `${CHAT}/beto/${FOTO}`, `${CHAT_EN_RECLAMO}/beto/${FOTO}`]) {
+    for (const ruta of [...rutas, ...CARNETS, `perfiles/ana/${FOTO}`, `${CHAT}/beto/${FOTO}`, `${CHAT_EN_RECLAMO}/beto/${FOTO}`]) {
       await uploadBytes(ref(admin.storage(), ruta), contenido, JPEG);
     }
   });
@@ -214,5 +221,25 @@ describe('fotos de un chat', () => {
 
   it('con el chat cerrado no se suben', async () => {
     await assertFails(subir(como('ana'), `${CHAT_CERRADO}/ana/fotoNueva00000000001`));
+  });
+});
+
+describe('documentos de identidad', () => {
+  it('los ve solo la administración, y solo mientras los revisa', async () => {
+    await assertSucceeds(leer(como('eva'), CARNET));
+    await assertFails(leer(como('eva'), CARNET_VIEJO));
+    await assertFails(leer(como('eva'), CARNET_APROBADO));
+    for (const storage of [como('ana'), como('beto'), visita()]) {
+      await assertFails(leer(storage, CARNET));
+    }
+    await assertFails(listAll(ref(como('eva'), 'identidades/ana')));
+  });
+
+  it('nadie los sube ni los borra desde el navegador', async () => {
+    for (const uid of ['ana', 'eva']) {
+      await assertFails(subir(como(uid), 'identidades/ana/envioDeAna0000000001/selfie'));
+      await assertFails(subir(como(uid), CARNET));
+      await assertFails(deleteObject(ref(como(uid), CARNET)));
+    }
   });
 });

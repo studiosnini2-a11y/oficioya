@@ -2,6 +2,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { z } from 'zod';
 import { guardarAviso, refChat } from './chats.ts';
+import { exigirIdentidad, exigirOtraIdentidad } from './identidad.ts';
 import { camposOferta, crearOferta, leerFecha, textoOferta } from './ofertas.ts';
 import { idFirestore, leerDatos } from './peticion.ts';
 
@@ -64,6 +65,8 @@ export const contratarDirecto = onCall(async (peticion) => {
     if (!empleador) {
       throw new HttpsError('failed-precondition', 'Completa tu perfil antes de contratar.');
     }
+    exigirIdentidad(empleador, 'contratar');
+    exigirOtraIdentidad((await transaccion.get(db.doc(`users/${workerId}`))).data());
 
     const ahora = FieldValue.serverTimestamp();
     const chat = refChat(trabajoId, workerId);

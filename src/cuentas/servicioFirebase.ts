@@ -7,7 +7,7 @@ import {
   signInWithPopup,
   signOut,
 } from 'firebase/auth';
-import { doc, getDocFromServer, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { doc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { z } from 'zod';
 import type { ServiciosFirebase } from '../firebase/cliente.ts';
 import { carpetaPerfil } from '../fotos/rutas.ts';
@@ -19,6 +19,7 @@ const documentoPublico = z.object({
   nombre: z.string(),
   comuna: z.string(),
   foto: z.string().nullable().default(null),
+  verified: z.boolean().default(false),
 });
 const documentoPrivado = z.object({ telefono: z.string().nullable() });
 
@@ -74,11 +75,25 @@ export function crearServicioCuentas(
         getDocFromServer(refPrivada(uid)),
       ]);
       if (!publico.exists()) return null;
+      const { verified, ...datos } = documentoPublico.parse(publico.data());
       return {
-        ...documentoPublico.parse(publico.data()),
+        ...datos,
+        verificada: verified,
         telefono: privado.exists() ? documentoPrivado.parse(privado.data()).telefono : null,
       };
     },
+
+    // Si falla, se conserva lo último que se supo: las reglas y el servidor deciden.
+    observarVerificacion: (uid, alCambiar) =>
+      onSnapshot(
+        refPublica(uid),
+        (documento) => {
+          if (documento.exists() && !documento.metadata.fromCache) {
+            alCambiar(documento.get('verified') === true);
+          }
+        },
+        (error) => console.error(error),
+      ),
 
     // Una transacción guarda ambos documentos o ninguno, y sin internet falla
     // en vez de quedar esperando.

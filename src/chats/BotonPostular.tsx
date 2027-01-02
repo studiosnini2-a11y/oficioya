@@ -43,6 +43,18 @@ export function BotonPostular({ trabajo }: { trabajo: Trabajo }) {
     );
   }
 
+  if (!sesion.perfil.verificada) {
+    return (
+      <EnlaceBoton
+        to="/perfil/identidad"
+        state={{ desde: pathname + search }}
+        aria-label={`Verifica tu identidad para postular: ${trabajo.titulo}`}
+      >
+        Verifica tu identidad para postular
+      </EnlaceBoton>
+    );
+  }
+
   const texto = chat ? 'Volver a postular' : 'Postular y chatear';
   return (
     <div className="flex flex-1 flex-col gap-2">
