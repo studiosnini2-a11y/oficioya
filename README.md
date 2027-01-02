@@ -36,12 +36,44 @@ Para publicar, postular o contratar, cada cuenta tiene que verificar su identida
 
 En un proyecto real, el permiso se da en la consola de Firebase: en Firestore, colección `admins`, crea un documento cuyo ID sea el UID de la persona. Para quitarlo, borra ese documento.
 
+## Ver la demo en tu computador
+
+La demo llena la app con 9 personas, 5 oficios y 9 trabajos inventados, con chats, ofertas, calificaciones y un reclamo. Con `npm.cmd run probar` abierto, ejecuta en otra ventana `npm.cmd run demo`. Al terminar muestra las cuentas y la contraseña, que queda guardada solo en tu computador, en `.env.demo`. Se puede repetir sin duplicar nada.
+
+## Publicar la demo en internet
+
+La demo vive en su propio proyecto, `oficioya-demo`, creado con la cuenta personal de quien es dueño de la app. Haz los pasos en orden y siempre con esa cuenta: la app se publica al final, cuando ya está protegida.
+
+1. **Activar Blaze**, con una alerta de presupuesto de US$1 al mes. La alerta solo avisa, no corta el gasto.
+2. **Límite de gasto:** en **Configuración > Uso y facturación > Detalles y configuración**, pon US$5 al mes a Cloud Functions. Al llegar, pausa el servidor, con unos minutos de retraso. No cubre Firestore ni Storage. Si aún no aparece Cloud Functions, hazlo después del paso 8.
+3. **Firestore:** edición Standard, `southamerica-west1` (Santiago), modo de producción. La ubicación no se cambia después.
+4. **Authentication:** activa Correo electrónico/contraseña y Google.
+5. **Storage:** en `us-central1`, modo de producción. Solo `us-central1`, `us-east1` y `us-west1` tienen cuota gratis.
+6. **App web:** registra `oficioya-demo-web`, sin Hosting, y copia su `firebaseConfig` a `.env.demostracion`. Son datos públicos: ese archivo sí se sube a GitHub.
+7. **Configurar Storage.** En [Cloud Shell](https://shell.cloud.google.com), pega:
+   ```
+   git clone --depth 1 https://github.com/studiosnini2-a11y/oficioya && cd oficioya
+   gcloud storage buckets update gs://oficioya-demo.firebasestorage.app --cors-file=configuracion/cors.json --lifecycle-file=configuracion/limpieza.json --clear-soft-delete
+   ```
+   Permite que la administración vea los documentos, borra los envíos a medias después de 30 días y hace que lo borrado no se pueda recuperar. Sin esto último, Google guarda 7 días cada foto borrada.
+8. **Publicar reglas y servidor:** `npx.cmd firebase login` y luego `npm.cmd run publicar:servidor`. Si pregunta por permisos entre Storage y Firestore, responde `y`. Si pregunta cuántos días guardar las imágenes del servidor, acepta `1`. La primera vez puede fallar porque Google aún prepara los permisos: espera unos minutos y repite.
+9. **Cargar los datos:** `npm.cmd run demo internet`. La primera vez pide dar el permiso de administración en la consola y repetir el comando.
+10. **App Check.** Crea en Google Cloud una clave de reCAPTCHA Enterprise de tipo web, sin casilla, para `oficioya-demo.web.app` y `oficioya-demo.firebaseapp.com`. Regístrala en Firebase, **Seguridad > App Check**, y ponla en `.env.demostracion` como `VITE_APPCHECK_CLAVE`. Es pública, no es un secreto.
+11. **Exigir App Check en el servidor:** borra la línea `EXIGIR_APP_CHECK=no` de `functions/.env.demostracion` y repite `npm.cmd run publicar:servidor`.
+12. **Publicar la app:** `npm.cmd run publicar:app`. Queda en https://oficioya-demo.web.app.
+13. **Exigir App Check en Firestore, Storage y Authentication**, en la misma pantalla del paso 10, cuando la app ya funcione. Desde ahí, `npm.cmd run demo internet` deja de funcionar.
+
+Para sacarla de internet: `npx.cmd firebase hosting:disable --project demostracion`.
+
 ## Comandos
 
 | Comando | Qué hace |
 |---|---|
 | `npm.cmd run probar` | Abre la app con todo simulado, en el computador y el celular. Necesita Java 25 o superior |
 | `npm.cmd run administrador correo@example.com` | Con `probar` abierto en otra ventana, permite a esa cuenta de prueba revisar publicaciones e identidades y resolver reclamos |
+| `npm.cmd run demo` | Con `probar` abierto en otra ventana, llena la app con datos inventados. Con `internet` al final, lo hace en `oficioya-demo` |
+| `npm.cmd run publicar:servidor` | Publica las reglas, los índices y el servidor en `oficioya-demo`. Necesita Blaze |
+| `npm.cmd run publicar:app` | Publica la app en internet. Se niega si falta App Check |
 | `npm.cmd run dev:celular` | Abre la app con `oficioya-dev`, en el computador y el celular |
 | `npm.cmd run dev` | Abre la app en modo local. Necesita los emuladores abiertos en otra ventana |
 | `npm.cmd run emuladores` | Inicia los emuladores de Firebase (panel en http://localhost:4000). Necesita Java 25 o superior |
@@ -58,3 +90,4 @@ En un proyecto real, el permiso se da en la consola de Firebase: en Firestore, c
 
 - `local`: usa `.env.development` y solo los emuladores.
 - `desarrollo` y `produccion`: copia `.env.example` como `.env.desarrollo` o `.env.produccion` y completa los valores. Esos archivos no se suben a GitHub.
+- `demostracion`: la demo en internet, con datos inventados. Su archivo `.env.demostracion` sí se sube, porque solo tiene la configuración web, que es pública.

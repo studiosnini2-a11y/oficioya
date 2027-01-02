@@ -2,12 +2,16 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Aviso } from '../componentes/Aviso.tsx';
 import { Boton } from '../componentes/Boton.tsx';
 import { Campo } from '../componentes/Campo.tsx';
+import { esDemostracion } from '../config/demostracion.ts';
 import { validarFormulario, type ErroresCampos } from '../cuentas/esquemas.ts';
 import { useEnvio } from '../cuentas/useEnvio.ts';
 import { useServicios } from '../servicios/contexto.ts';
 import { CampoDocumento, type FotoDocumento } from './CampoDocumento.tsx';
 import { CONSENTIMIENTO } from './consentimiento.ts';
+import { DocumentosDeMuestra } from './DocumentosDeMuestra.tsx';
 import { esquemaIdentidad } from './esquema.ts';
+import { descargarMuestras } from './muestra.ts';
+import { inventarRut, mostrarRut } from './rut.ts';
 import { DOCUMENTOS, type Documento } from './tipos.ts';
 
 const AYUDA: Record<Documento, string> = {
@@ -23,6 +27,7 @@ export function FormularioIdentidad({ alEnviar }: { alEnviar: () => void }) {
   const [envioId] = useState(() => identidad.nuevoId());
   const [errores, setErrores] = useState<ErroresCampos>({});
   const [fotos, setFotos] = useState<Partial<Record<Documento, FotoDocumento>>>({});
+  const [rutInventado] = useState(() => (esDemostracion() ? mostrarRut(inventarRut()) : undefined));
   const vistas = useRef(new Set<string>());
 
   // Al salir, el navegador olvida las fotos elegidas.
@@ -35,17 +40,22 @@ export function FormularioIdentidad({ alEnviar }: { alEnviar: () => void }) {
     evento.preventDefault();
     const validacion = validarFormulario(esquemaIdentidad, new FormData(evento.currentTarget));
     const { frente, reverso, selfie } = fotos;
-    const faltan = DOCUMENTOS.filter((documento) => !fotos[documento]);
+    const faltan = rutInventado ? [] : DOCUMENTOS.filter((documento) => !fotos[documento]);
     setErrores({
       ...(validacion.ok ? {} : validacion.errores),
       ...Object.fromEntries(faltan.map((documento) => [documento, 'Falta esta foto.'])),
     });
-    if (!validacion.ok || !frente || !reverso || !selfie) return;
-    const datos = {
-      rut: validacion.datos.rut,
-      fotos: { frente: frente.foto, reverso: reverso.foto, selfie: selfie.foto },
-    };
-    if (await enviar(() => identidad.enviar(envioId, datos))) alEnviar();
+    if (!validacion.ok) return;
+    const { rut } = validacion.datos;
+    let reunirFotos = descargarMuestras;
+    if (!rutInventado) {
+      if (!frente || !reverso || !selfie) return;
+      const elegidas = { frente: frente.foto, reverso: reverso.foto, selfie: selfie.foto };
+      reunirFotos = async () => elegidas;
+    }
+    if (await enviar(async () => identidad.enviar(envioId, { rut, fotos: await reunirFotos() }))) {
+      alEnviar();
+    }
   }
 
   return (
@@ -57,25 +67,31 @@ export function FormularioIdentidad({ alEnviar }: { alEnviar: () => void }) {
       <Campo
         nombre="rut"
         etiqueta="RUT"
-        ayuda="Por ejemplo: 45.000.001-9."
+        ayuda={rutInventado ? 'Lo inventamos para esta demostración.' : 'Por ejemplo: 45.000.001-9.'}
+        defaultValue={rutInventado}
+        readOnly={Boolean(rutInventado)}
         error={errores.rut}
         autoComplete="off"
         maxLength={14}
       />
-      {DOCUMENTOS.map((documento) => (
-        <CampoDocumento
-          key={documento}
-          documento={documento}
-          ayuda={AYUDA[documento]}
-          elegida={fotos[documento]}
-          error={fotos[documento] ? undefined : errores[documento]}
-          desactivado={enviando}
-          alElegir={(foto) => {
-            vistas.current.add(foto.vista);
-            setFotos((actuales) => ({ ...actuales, [documento]: foto }));
-          }}
-        />
-      ))}
+      {rutInventado ? (
+        <DocumentosDeMuestra />
+      ) : (
+        DOCUMENTOS.map((documento) => (
+          <CampoDocumento
+            key={documento}
+            documento={documento}
+            ayuda={AYUDA[documento]}
+            elegida={fotos[documento]}
+            error={fotos[documento] ? undefined : errores[documento]}
+            desactivado={enviando}
+            alElegir={(foto) => {
+              vistas.current.add(foto.vista);
+              setFotos((actuales) => ({ ...actuales, [documento]: foto }));
+            }}
+          />
+        ))
+      )}
       <div>
         <label className="flex min-h-12 items-start gap-3 py-2">
           <input

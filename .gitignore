@@ -10,6 +10,9 @@ playwright-report/
 .env*
 !.env.example
 !.env.development
+!functions/.env.demostracion
+# Configuración web de la demo: es pública, no contiene claves secretas
+!.env.demostracion
 serviceAccount*.json
 *-firebase-adminsdk-*.json
 

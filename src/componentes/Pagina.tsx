@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AvisoDemostracion } from './AvisoDemostracion.tsx';
 
 interface Props {
   /** "angosta" para formularios y menús; "ancha" para listados. */
@@ -16,6 +17,7 @@ export function Pagina({ ancho = 'angosta', fija = false, children }: Props) {
         ancho === 'ancha' ? 'max-w-6xl' : 'max-w-3xl'
       }`}
     >
+      <AvisoDemostracion />
       {children}
     </div>
   );

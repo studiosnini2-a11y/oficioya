@@ -1,0 +1,10 @@
+[
+  {
+    "origin": [
+      "https://oficioya-demo.web.app",
+      "https://oficioya-demo.firebaseapp.com"
+    ],
+    "method": ["GET"],
+    "maxAgeSeconds": 3600
+  }
+]

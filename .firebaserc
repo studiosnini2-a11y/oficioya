@@ -1,5 +1,6 @@
 {
   "projects": {
-    "desarrollo": "oficioya-dev"
+    "desarrollo": "oficioya-dev",
+    "demostracion": "oficioya-demo"
   }
 }

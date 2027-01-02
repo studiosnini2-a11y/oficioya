@@ -5,7 +5,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { z } from 'zod';
 import { carpetaIdentidad, DOCUMENTOS } from './identidad.ts';
 import { idFirestore, leerDatos } from './peticion.ts';
-import { esRutDePersona } from './rut.ts';
+import { esRutDePersona, esRutInventado } from './rut.ts';
 
 const TAMANO_MAXIMO = 2 * 1024 * 1024;
 
@@ -18,7 +18,7 @@ const foto = z
 
 const esquema = z.object({
   envioId: idFirestore,
-  rut: z.string().refine(esRutDePersona),
+  rut: z.string().refine(esRutDePersona).refine(esRutInventado),
   /** Qué texto aceptó la persona. Debe coincidir con src/identidad/consentimiento.ts. */
   consentimiento: z.literal('2026-12-31'),
   fotos: z.object({ frente: foto, reverso: foto, selfie: foto }),

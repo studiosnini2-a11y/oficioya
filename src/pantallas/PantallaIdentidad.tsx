@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Aviso } from '../componentes/Aviso.tsx';
 import { PaginaSimple } from '../componentes/PaginaSimple.tsx';
+import { esDemostracion } from '../config/demostracion.ts';
 import { useSesion } from '../cuentas/contexto.ts';
 import type { Perfil } from '../cuentas/tipos.ts';
 import { FormularioIdentidad } from '../identidad/FormularioIdentidad.tsx';
@@ -81,10 +82,12 @@ function SinVerificar({ uid, perfil, alEnviar }: Props) {
       <p className="mt-1 text-suave">
         La pedimos una vez, antes de publicar, postular o contratar, para evitar estafas.
       </p>
-      <p className="mt-4 rounded-lg border border-estrella bg-white px-3 py-2">
-        <strong>Versión de prueba:</strong> no envíes documentos reales. Usa un RUT inventado y fotos
-        de cualquier otra cosa.
-      </p>
+      {!esDemostracion() && (
+        <p className="mt-4 rounded-lg border border-estrella bg-white px-3 py-2">
+          <strong>Versión de prueba:</strong> no envíes documentos reales. Usa un RUT inventado y
+          fotos de cualquier otra cosa.
+        </p>
+      )}
       {anterior?.motivoRevision && (
         <div className="mt-4">
           <Aviso tipo="error">

@@ -3,17 +3,25 @@ import { z } from 'zod';
 /** Proyecto antiguo del prototipo. La app nueva no debe conectarse a él. */
 const PROYECTO_PROTOTIPO = 'oficioya-cl';
 
+/** Cada proyecto tiene un solo uso. Los mismos nombres en .firebaserc. */
+const PROYECTOS: Record<string, NombreEntorno> = {
+  'oficioya-dev': 'desarrollo',
+  'oficioya-demo': 'demostracion',
+};
+
 const obligatorio = z.string({ error: 'falta este valor' }).trim().min(1, 'falta este valor');
 
 const esquema = z.object({
-  VITE_ENTORNO: z.enum(['local', 'desarrollo', 'produccion'], {
-    error: 'debe ser local, desarrollo o produccion',
+  VITE_ENTORNO: z.enum(['local', 'desarrollo', 'demostracion', 'produccion'], {
+    error: 'debe ser local, desarrollo, demostracion o produccion',
   }),
   VITE_FIREBASE_API_KEY: obligatorio,
   VITE_FIREBASE_AUTH_DOMAIN: obligatorio,
   VITE_FIREBASE_PROJECT_ID: obligatorio,
   VITE_FIREBASE_STORAGE_BUCKET: obligatorio,
   VITE_FIREBASE_APP_ID: obligatorio,
+  /** Clave pública de reCAPTCHA, para App Check. Obligatoria al publicar. */
+  VITE_APPCHECK_CLAVE: z.string().trim().optional(),
 });
 
 export type NombreEntorno = z.infer<typeof esquema>['VITE_ENTORNO'];
@@ -27,6 +35,8 @@ export interface Entorno {
     storageBucket: string;
     appId: string;
   };
+  /** null si no se usa App Check. */
+  claveAppCheck: string | null;
 }
 
 export class ErrorDeConfiguracion extends Error {
@@ -64,8 +74,9 @@ export function leerEntorno(variables: Record<string, unknown>): Entorno {
   if (nombre !== 'local' && esDemo) {
     throw new ErrorDeConfiguracion(`El entorno ${nombre} necesita un proyecto Firebase real.`);
   }
-  if (nombre === 'produccion' && projectId === 'oficioya-dev') {
-    throw new ErrorDeConfiguracion('Producción no puede usar el proyecto de desarrollo.');
+  const duenio = PROYECTOS[projectId];
+  if (duenio && duenio !== nombre) {
+    throw new ErrorDeConfiguracion(`El proyecto ${projectId} es de ${duenio}, no de ${nombre}.`);
   }
 
   return {
@@ -77,5 +88,14 @@ export function leerEntorno(variables: Record<string, unknown>): Entorno {
       storageBucket: datos.VITE_FIREBASE_STORAGE_BUCKET,
       appId: datos.VITE_FIREBASE_APP_ID,
     },
+    claveAppCheck: datos.VITE_APPCHECK_CLAVE || null,
   };
+}
+
+/** Nada se publica en internet sin App Check. */
+export function exigirAppCheck({ nombre, claveAppCheck }: Entorno) {
+  if (nombre === 'local' || claveAppCheck) return;
+  throw new ErrorDeConfiguracion(
+    `Falta VITE_APPCHECK_CLAVE en .env.${nombre}. Sin esa protección no se publica la app.`,
+  );
 }

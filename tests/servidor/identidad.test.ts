@@ -89,6 +89,8 @@ describe('enviarIdentidad', () => {
     for (const cambios of [
       { rut: '45000001-6' },
       { rut: '99999999-9' },
+      // Válido, pero podría ser de alguien: por ahora solo se aceptan inventados.
+      { rut: '12345678-5' },
       { rut: '45.000.001-9' },
       { consentimiento: undefined },
       { consentimiento: true },
