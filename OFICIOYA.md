@@ -194,7 +194,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 6 (identidad), programada; falta que Nini la pruebe. Las etapas 0 a 5b están terminadas. En paralelo, la demo en internet está preparada y sin publicar: espera la decisión sobre Blaze
+- **Etapa actual:** 6 (identidad), terminada. Las etapas 0 a 6 están probadas por Nini. La demo en internet está preparada y sin publicar: espera la decisión sobre Blaze
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -237,7 +237,7 @@ Actualizar al final de cada chat.
     - Panel "Administración: publicaciones": aprobar, rechazar con motivo y dar de baja con motivo. Quien publicó lee el motivo en su lista
     - Si la publicación cambia mientras se revisa, no se aprueba: hay que leer la versión nueva
     - Reglas de `jobs`, `services` y fotos con pruebas: nadie aprueba lo suyo desde el navegador ni cambia una foto ya publicada
-  - Etapa 6 (identidad), con pruebas automáticas y los emuladores. No está publicada en `oficioya-dev`:
+  - Etapa 6 (identidad), probada por Nini el 02-01-2027 con los emuladores: enviar, rechazar, aprobar, publicar y postular. No está publicada en `oficioya-dev`:
     - Mi cuenta > Verificación de identidad: RUT con dígito verificador, carnet por ambos lados, selfie y autorización
     - Panel "Administración: identidades": ver los documentos, aprobar, rechazar con motivo y quitar una verificación
     - Sin verificación no se publica, postula, oferta, contrata ni acepta. Lo exigen las reglas y el servidor, no solo la pantalla
@@ -294,7 +294,7 @@ Actualizar al final de cada chat.
   - No se aprueba una publicación de alguien sin verificar
   - Con la identidad verificada, el nombre no se cambia: si no, alguien podría verificarse y luego hacerse pasar por otra persona
   - Las fotos pasan por el servidor y no se comparten con una dirección, que podría abrir cualquiera que la tuviera
-- **Próximo paso:** que Nini pruebe la identidad y decida Blaze para publicar la demo; después, etapa 7 (pagos) o preparar la etapa 8, según lo que decida
+- **Próximo paso:** que Nini decida Blaze para publicar la demo; después, etapa 7 (pagos) o preparar la etapa 8, según lo que decida
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
   - Decidir si una calificación debe quedar oculta hasta que la otra persona también califique, para evitar represalias
