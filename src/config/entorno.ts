@@ -14,6 +14,8 @@ const esquema = z.object({
   VITE_FIREBASE_PROJECT_ID: obligatorio,
   VITE_FIREBASE_STORAGE_BUCKET: obligatorio,
   VITE_FIREBASE_APP_ID: obligatorio,
+  /** Clave pública de reCAPTCHA, para App Check. Obligatoria al publicar. */
+  VITE_APPCHECK_CLAVE: z.string().trim().optional(),
 });
 
 export type NombreEntorno = z.infer<typeof esquema>['VITE_ENTORNO'];
@@ -27,6 +29,8 @@ export interface Entorno {
     storageBucket: string;
     appId: string;
   };
+  /** null si no se usa App Check. */
+  claveAppCheck: string | null;
 }
 
 export class ErrorDeConfiguracion extends Error {
@@ -77,5 +81,14 @@ export function leerEntorno(variables: Record<string, unknown>): Entorno {
       storageBucket: datos.VITE_FIREBASE_STORAGE_BUCKET,
       appId: datos.VITE_FIREBASE_APP_ID,
     },
+    claveAppCheck: datos.VITE_APPCHECK_CLAVE || null,
   };
+}
+
+/** Nada se publica en internet sin App Check. */
+export function exigirAppCheck({ nombre, claveAppCheck }: Entorno) {
+  if (nombre === 'local' || claveAppCheck) return;
+  throw new ErrorDeConfiguracion(
+    `Falta VITE_APPCHECK_CLAVE en .env.${nombre}. Sin esa protección no se publica la app.`,
+  );
 }

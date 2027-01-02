@@ -9,6 +9,13 @@ function digitoVerificador(numeros: string): string {
 }
 
 /**
+ * Desde 40 millones aún no se asignan a personas. Hasta que un abogado revise cómo
+ * se guardan los datos, el servidor rechaza los RUT reales (OFICIOYA.md, sección 7).
+ * También en src/identidad/rut.ts.
+ */
+export const esRutInventado = (rut: string) => Number(rut.split('-')[0]) >= 40_000_000;
+
+/**
  * Revisa un RUT ya escrito como "12345678-K". Desde 50 millones son de empresas,
  * que no tienen carnet. Que sea válido no dice de quién es: eso se ve en el carnet.
  * La misma regla está en src/identidad/rut.ts.

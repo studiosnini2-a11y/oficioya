@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ErrorDeConfiguracion, leerEntorno } from './entorno.ts';
+import { ErrorDeConfiguracion, exigirAppCheck, leerEntorno } from './entorno.ts';
 
 const local = {
   VITE_ENTORNO: 'local',
@@ -42,5 +42,19 @@ describe('leerEntorno', () => {
       VITE_FIREBASE_PROJECT_ID: 'oficioya-dev',
     });
     expect(entorno.nombre).toBe('desarrollo');
+  });
+
+  it('no publica en internet sin App Check', () => {
+    const desarrollo = {
+      ...local,
+      VITE_ENTORNO: 'desarrollo',
+      VITE_FIREBASE_PROJECT_ID: 'oficioya-dev',
+    };
+    expect(() => exigirAppCheck(leerEntorno(local))).not.toThrow();
+    expect(() => exigirAppCheck(leerEntorno(desarrollo))).toThrow('VITE_APPCHECK_CLAVE');
+    expect(() => exigirAppCheck(leerEntorno({ ...desarrollo, VITE_APPCHECK_CLAVE: ' ' }))).toThrow();
+    expect(() =>
+      exigirAppCheck(leerEntorno({ ...desarrollo, VITE_APPCHECK_CLAVE: 'publica' })),
+    ).not.toThrow();
   });
 });

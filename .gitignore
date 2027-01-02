@@ -10,6 +10,7 @@ playwright-report/
 .env*
 !.env.example
 !.env.development
+!functions/.env.oficioya-dev
 serviceAccount*.json
 *-firebase-adminsdk-*.json
 

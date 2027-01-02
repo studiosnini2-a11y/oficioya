@@ -194,7 +194,7 @@ Cada etapa termina funcionando y probada antes de pasar a la siguiente.
 
 Actualizar al final de cada chat.
 
-- **Etapa actual:** 6 (identidad), programada; falta que Nini la pruebe. Las etapas 0 a 5b están terminadas
+- **Etapa actual:** 6 (identidad), programada; falta que Nini la pruebe. Las etapas 0 a 5b están terminadas. En paralelo, la demo en internet está preparada y sin publicar: espera la decisión sobre Blaze
 - **Terminado:**
   - Etapa 0 (base), probada por Nini en su celular el 31-12-2026
   - Etapa 1 (cuentas), probada por Nini en `oficioya-dev` el 31-12-2026 con dos cuentas, en computador y celular. Las reglas ya están publicadas ahí:
@@ -243,6 +243,11 @@ Actualizar al final de cada chat.
     - Sin verificación no se publica, postula, oferta, contrata ni acepta. Lo exigen las reglas y el servidor, no solo la pantalla
     - "Identidad verificada" en Mi cuenta y en el perfil que ven los demás
     - Reglas de `identity` y de los documentos, con pruebas: nadie se verifica solo, y ni su dueño puede volver a abrir las fotos
+  - Demo con datos inventados (pedido de Nini, 02-01-2027), para mostrarla a una municipalidad. Probada con los emuladores; no está publicada:
+    - `npm.cmd run demo`: crea personas, oficios, trabajos, chats, ofertas, calificaciones y un reclamo, usando la misma app, sus reglas y su servidor
+    - En internet, la app avisa que es una demostración y el formulario de identidad envía dibujos en vez de fotos
+    - El servidor acepta solo RUT inventados, desde 40.000.000, en todos los entornos
+    - App Check, límites de Storage y pasos para publicar, en README.md
 - **Decisiones tomadas:**
   - Partir de cero, con los datos en Santiago (`southamerica-west1`)
   - Dejar los cobros para el final (Nini, 31-12-2026): Storage y Cloud Functions se desarrollan y prueban con emuladores, sin activar Blaze. Sin Blaze, las fotos y el servidor no pueden funcionar en internet: habrá que decidirlo antes del piloto
@@ -289,7 +294,7 @@ Actualizar al final de cada chat.
   - No se aprueba una publicación de alguien sin verificar
   - Con la identidad verificada, el nombre no se cambia: si no, alguien podría verificarse y luego hacerse pasar por otra persona
   - Las fotos pasan por el servidor y no se comparten con una dirección, que podría abrir cualquiera que la tuviera
-- **Próximo paso:** que Nini pruebe la identidad; después, etapa 7 (pagos) o preparar la etapa 8, según lo que decida
+- **Próximo paso:** que Nini pruebe la identidad y decida Blaze para publicar la demo; después, etapa 7 (pagos) o preparar la etapa 8, según lo que decida
 - **Pendiente:**
   - Aviso de trabajos nuevos (sección 3): falta decidir en qué etapa va
   - Decidir si una calificación debe quedar oculta hasta que la otra persona también califique, para evitar represalias
@@ -299,11 +304,12 @@ Actualizar al final de cada chat.
   - Decidir si más adelante solo se revisan las cuentas nuevas
   - Decidir si el empleador podrá retirar una oferta sin reemplazarla ni cancelar el trabajo
   - Decidir si hará falta bloquear o denunciar a una persona en el chat antes de abrir al público
-  - Quitar el aviso "Versión de prueba" del formulario de identidad solo después de la revisión legal
+  - Quitar el aviso "Versión de prueba" y el rechazo de RUT reales (`esRutInventado`, en la app y el servidor) solo después de la revisión legal
+  - Al pasar a producción: quitar `X-Robots-Tag: noindex` de `firebase.json`, que esconde la demo de los buscadores
   - Los demás ven el nombre y la foto de perfil, pero la administración solo compara el nombre: la foto de perfil puede ser de otra persona
   - Decidir cómo corrige su nombre alguien ya verificado. Hoy hay que quitarle la verificación y que la envíe de nuevo
   - Decidir la edad mínima. La fecha de nacimiento está en el carnet, pero la app no la pide
-  - Al activar Storage real: permitir la dirección de la app (CORS), para que la administración vea los documentos, y borrar solos los archivos de `identidades/` con más de 30 días, por si un envío se corta a la mitad
-  - App Check: agregarlo antes de publicar la app en internet. También limita que alguien suba fotos en exceso
+  - Al activar Storage real: aplicar `configuracion/` (README.md, "Publicar la demo", paso 4). Permite ver los documentos, limpia los envíos a medias y desactiva la papelera de 7 días de Google, que si no conservaría los carnets borrados
+  - App Check: programado; falta crear la clave y exigirlo al publicar
   - Decidir si se exigirá confirmar el correo. Hoy alguien puede registrarse con un correo que no es suyo
 - **Errores conocidos:** ninguno en la base nueva. Los de la sección 4 son del prototipo y se resuelven en su etapa

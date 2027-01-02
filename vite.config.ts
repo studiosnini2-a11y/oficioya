@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { leerEntorno } from './src/config/entorno.ts';
+import { exigirAppCheck, leerEntorno } from './src/config/entorno.ts';
 import emuladores from './firebase.json' with { type: 'json' };
 
 /** Rutas que usa Firebase y el emulador que las atiende. */
@@ -20,7 +20,7 @@ const RUTAS_EMULADORES = {
 export default defineConfig(({ command, mode }) => {
   // Si falta configuración, la compilación se detiene con un mensaje claro.
   if (command === 'build') {
-    leerEntorno(loadEnv(mode, process.cwd(), 'VITE_'));
+    exigirAppCheck(leerEntorno(loadEnv(mode, process.cwd(), 'VITE_')));
   }
 
   // Solo en modo local: el celular llega a los emuladores por el puerto de la app.

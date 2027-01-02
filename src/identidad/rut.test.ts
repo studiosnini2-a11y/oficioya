@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { esRutDePersona } from '../../functions/src/rut.ts';
-import { leerRut, mostrarRut } from './rut.ts';
+import { esRutInventado as esInventadoServidor } from '../../functions/src/rut.ts';
+import { esquemaIdentidad } from './esquema.ts';
+import { esRutInventado, inventarRut, leerRut, mostrarRut } from './rut.ts';
 
 // Números que aún no se asignan a personas.
 describe('RUT', () => {
@@ -26,6 +28,23 @@ describe('RUT', () => {
       expect(esRutDePersona(texto)).toBe(false);
     },
   );
+
+  it('solo acepta los inventados, en la app y en el servidor', () => {
+    for (const revisar of [esRutInventado, esInventadoServidor]) {
+      expect(revisar('40000000-K')).toBe(true);
+      expect(revisar('39999999-9')).toBe(false);
+    }
+    const resultado = esquemaIdentidad.safeParse({ rut: '12.345.678-5', autoriza: 'si' });
+    expect(resultado.error?.issues[0]?.message).toContain('No aceptamos RUT reales');
+  });
+
+  it('inventa uno válido', () => {
+    for (let i = 0; i < 50; i++) {
+      const rut = inventarRut();
+      expect(leerRut(rut)).toBe(rut);
+      expect(esRutInventado(rut)).toBe(true);
+    }
+  });
 
   it('se muestra con puntos', () => {
     expect(mostrarRut('45000001-9')).toBe('45.000.001-9');

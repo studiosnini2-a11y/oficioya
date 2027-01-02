@@ -20,5 +20,19 @@ export function leerRut(texto: string): string | null {
   return digitoVerificador(partes[1]) === partes[2] ? `${partes[1]}-${partes[2]}` : null;
 }
 
+/**
+ * Desde 40 millones aún no se asignan a personas. Hasta la revisión legal, la app
+ * acepta solo estos (OFICIOYA.md, sección 7). También en functions/src/rut.ts.
+ */
+const PRIMER_INVENTADO = 40_000_000;
+export const esRutInventado = (rut: string) => Number(rut.split('-')[0]) >= PRIMER_INVENTADO;
+
+/** Uno al azar y válido, para la demo. */
+export function inventarRut(): string {
+  const azar = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+  const numeros = String(PRIMER_INVENTADO + (azar % 10_000_000));
+  return `${numeros}-${digitoVerificador(numeros)}`;
+}
+
 /** "12345678-5" se muestra "12.345.678-5". */
 export const mostrarRut = (rut: string) => rut.replace(/\B(?=(\d{3})+-)/g, '.');
