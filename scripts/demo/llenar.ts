@@ -1,7 +1,7 @@
 /**
  * Llena la app con personas, trabajos, chats y calificaciones inventadas.
  * En el computador, con `npm.cmd run probar` abierto: npm.cmd run demo
- * En oficioya-dev: npm.cmd run demo internet
+ * En el proyecto de la demo: npm.cmd run demo internet
  *
  * Usa los mismos servicios que la app, así que también comprueba que todo
  * funcione. Se puede repetir: sigue donde quedó y no duplica nada.

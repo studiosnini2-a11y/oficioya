@@ -28,6 +28,9 @@ describe('leerEntorno', () => {
     ['desarrollo', 'oficioya-cl'],
     ['produccion', 'demo-prueba'],
     ['produccion', 'oficioya-dev'],
+    ['produccion', 'oficioya-demo'],
+    ['demostracion', 'oficioya-dev'],
+    ['desarrollo', 'oficioya-demo'],
     ['produccion', 'oficioya-cl'],
   ])('no deja que %s use el proyecto %s', (nombre, proyecto) => {
     expect(() =>
@@ -45,16 +48,16 @@ describe('leerEntorno', () => {
   });
 
   it('no publica en internet sin App Check', () => {
-    const desarrollo = {
+    const demostracion = {
       ...local,
-      VITE_ENTORNO: 'desarrollo',
-      VITE_FIREBASE_PROJECT_ID: 'oficioya-dev',
+      VITE_ENTORNO: 'demostracion',
+      VITE_FIREBASE_PROJECT_ID: 'oficioya-demo',
     };
     expect(() => exigirAppCheck(leerEntorno(local))).not.toThrow();
-    expect(() => exigirAppCheck(leerEntorno(desarrollo))).toThrow('VITE_APPCHECK_CLAVE');
-    expect(() => exigirAppCheck(leerEntorno({ ...desarrollo, VITE_APPCHECK_CLAVE: ' ' }))).toThrow();
+    expect(() => exigirAppCheck(leerEntorno(demostracion))).toThrow('VITE_APPCHECK_CLAVE');
+    expect(() => exigirAppCheck(leerEntorno({ ...demostracion, VITE_APPCHECK_CLAVE: ' ' }))).toThrow();
     expect(() =>
-      exigirAppCheck(leerEntorno({ ...desarrollo, VITE_APPCHECK_CLAVE: 'publica' })),
+      exigirAppCheck(leerEntorno({ ...demostracion, VITE_APPCHECK_CLAVE: 'publica' })),
     ).not.toThrow();
   });
 });

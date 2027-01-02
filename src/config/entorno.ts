@@ -3,11 +3,17 @@ import { z } from 'zod';
 /** Proyecto antiguo del prototipo. La app nueva no debe conectarse a él. */
 const PROYECTO_PROTOTIPO = 'oficioya-cl';
 
+/** Cada proyecto tiene un solo uso. Los mismos nombres en .firebaserc. */
+const PROYECTOS: Record<string, NombreEntorno> = {
+  'oficioya-dev': 'desarrollo',
+  'oficioya-demo': 'demostracion',
+};
+
 const obligatorio = z.string({ error: 'falta este valor' }).trim().min(1, 'falta este valor');
 
 const esquema = z.object({
-  VITE_ENTORNO: z.enum(['local', 'desarrollo', 'produccion'], {
-    error: 'debe ser local, desarrollo o produccion',
+  VITE_ENTORNO: z.enum(['local', 'desarrollo', 'demostracion', 'produccion'], {
+    error: 'debe ser local, desarrollo, demostracion o produccion',
   }),
   VITE_FIREBASE_API_KEY: obligatorio,
   VITE_FIREBASE_AUTH_DOMAIN: obligatorio,
@@ -68,8 +74,9 @@ export function leerEntorno(variables: Record<string, unknown>): Entorno {
   if (nombre !== 'local' && esDemo) {
     throw new ErrorDeConfiguracion(`El entorno ${nombre} necesita un proyecto Firebase real.`);
   }
-  if (nombre === 'produccion' && projectId === 'oficioya-dev') {
-    throw new ErrorDeConfiguracion('Producción no puede usar el proyecto de desarrollo.');
+  const duenio = PROYECTOS[projectId];
+  if (duenio && duenio !== nombre) {
+    throw new ErrorDeConfiguracion(`El proyecto ${projectId} es de ${duenio}, no de ${nombre}.`);
   }
 
   return {

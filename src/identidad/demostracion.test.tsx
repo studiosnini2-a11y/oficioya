@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 describe('en la demo de internet', () => {
-  beforeEach(() => vi.stubEnv('VITE_ENTORNO', 'desarrollo'));
+  beforeEach(() => vi.stubEnv('VITE_ENTORNO', 'demostracion'));
 
   it.each(['/perfil', '/trabajar/ofertas', '/perfil/identidad'])('%s lo avisa', async (ruta) => {
     abrir(ruta);

@@ -36,11 +36,11 @@ export function elegirEntorno(destino: string | undefined): Entorno {
   if (destino !== undefined && destino !== 'internet') {
     throw new Error('Usa "npm.cmd run demo" o "npm.cmd run demo internet".');
   }
-  const archivo = destino === 'internet' ? '.env.desarrollo' : '.env.development';
+  const archivo = destino === 'internet' ? '.env.demostracion' : '.env.development';
   if (!existsSync(archivo)) throw new Error(`Falta el archivo ${archivo} en la carpeta del proyecto.`);
   loadEnvFile(archivo);
   const entorno = leerEntorno(process.env);
-  const esperado = destino === 'internet' ? 'desarrollo' : 'local';
+  const esperado = destino === 'internet' ? 'demostracion' : 'local';
   if (entorno.nombre !== esperado) throw new Error(`${archivo} debe tener VITE_ENTORNO=${esperado}.`);
   return entorno;
 }

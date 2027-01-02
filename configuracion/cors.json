@@ -1,9 +1,8 @@
 [
   {
     "origin": [
-      "https://oficioya-dev.web.app",
-      "https://oficioya-dev.firebaseapp.com",
-      "http://localhost:5173"
+      "https://oficioya-demo.web.app",
+      "https://oficioya-demo.firebaseapp.com"
     ],
     "method": ["GET"],
     "maxAgeSeconds": 3600
